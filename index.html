@@ -404,6 +404,23 @@
   #popAns img { display:block; width:100%; max-width:560px; margin-top:8px; border-radius:6px; background:#fff; cursor:zoom-in; }
   #popAns .qdel { font-size:11px; padding:1px 6px; margin-top:4px; color:var(--dim); }
   #pinPop { max-height:calc(100vh - 16px); overflow:auto; }
+  /* v56 便條圖釘：深藍底＋琥珀色數字的地圖釘，尖端對準釘的位置 */
+  .pin { width:24px; height:24px; border-radius:50%; background:#1f2a3d; color:#f5b041; font:700 12px/20px "Segoe UI", "Microsoft JhengHei", sans-serif; letter-spacing:-.02em; border:2px solid #fff; box-shadow:0 2px 6px rgba(15,20,32,.45); transform:translate(-50%, calc(-100% - 7px)); transition:background .15s, color .15s, transform .15s; }
+  .pin::after { content:""; position:absolute; left:50%; top:100%; width:0; height:0; margin-left:-6px; margin-top:1px; border:6px solid transparent; border-top:8px solid #fff; border-bottom:0; }
+  .pin::before { content:""; position:absolute; left:50%; top:100%; width:0; height:0; margin-left:-4px; margin-top:-1px; border:4px solid transparent; border-top:6px solid #1f2a3d; border-bottom:0; z-index:1; transition:border-color .15s; }
+  .pin:hover { transform:translate(-50%, calc(-100% - 9px)); }
+  .pin.sel { outline:none; background:#f5b041; color:#1f2a3d; box-shadow:0 0 0 3px rgba(245,176,65,.35), 0 3px 8px rgba(15,20,32,.5); }
+  .pin.sel::before { border-top-color:#f5b041; }
+  #left.popped .pin { width:32px; height:32px; font:700 15px/28px "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  #pinPop .num { flex:0 0 24px; height:24px; border-radius:50%; background:#f5b041; color:#1f2a3d; font:700 12px/24px "Segoe UI", sans-serif; }
+  .fig { position:absolute; pointer-events:auto; touch-action:none; cursor:move; background:#fff; border:1.5px solid #1f2a3d; border-radius:4px; box-shadow:0 4px 14px rgba(15,20,32,.28); }
+  .fig img { display:block; width:100%; height:auto; pointer-events:none; border-radius:3px; }
+  .fig .figx { position:absolute; top:-11px; right:-11px; width:22px; height:22px; padding:0; border-radius:50%; background:#1f2a3d; color:#fff; border:2px solid #fff; font:700 14px/16px sans-serif; opacity:0; cursor:pointer; }
+  .fig .figr { position:absolute; right:-6px; bottom:-6px; width:14px; height:14px; background:#f5b041; border:2px solid #fff; border-radius:3px; cursor:nwse-resize; opacity:0; }
+  .fig:hover .figx, .fig:hover .figr, .fig.act .figr { opacity:1; }
+  .fig.act { outline:2px solid #f5b041; outline-offset:2px; }
+  #popAns .qput { font-size:12px; padding:2px 10px; margin:6px 6px 0 0; border-color:var(--accent); color:var(--accent); }
+  @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -421,7 +438,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 55</span>
+      <span id="ver">版本 56</span>
     </div>
   </span>
 </div>
@@ -858,6 +875,38 @@ function paintInk() {
   const ctx = ink.getContext("2d"); ctx.clearRect(0, 0, ink.width, ink.height);
   drawInk(ctx, ink.width, ink.height, a ? a.strokes : []);
 }
+// AI 畫的示意圖貼到投影片上：可拖曳移動、拉右下角縮放、按 × 拿掉
+function figEl(a, f, j) {
+  const d = document.createElement("div"); d.className = "fig";
+  const place = () => { d.style.left = f.x * 100 + "%"; d.style.top = f.y * 100 + "%"; d.style.width = f.w * 100 + "%"; };
+  place();
+  const im = document.createElement("img"); im.src = svgSrc(f.svg); im.alt = "AI 示意圖"; im.draggable = false; d.append(im);
+  const x = document.createElement("button"); x.className = "figx"; x.textContent = "×"; x.title = "從投影片拿掉這張圖（便條裡的回答還在）";
+  x.onclick = e => { e.stopPropagation(); a.figs.splice(j, 1); saveA(); redrawAnnots(); };
+  const h = document.createElement("div"); h.className = "figr"; h.title = "拖曳調整大小";
+  d.append(x, h);
+  let mode = "", sx = 0, sy = 0, o = null;
+  const start = (e, m) => { e.stopPropagation(); e.preventDefault(); mode = m; sx = e.clientX; sy = e.clientY; o = { x: f.x, y: f.y, w: f.w }; d.setPointerCapture(e.pointerId); d.classList.add("act"); };
+  d.addEventListener("pointerdown", e => { if (e.target === x) return; start(e, e.target === h ? "size" : "move"); });
+  d.addEventListener("pointermove", e => {
+    if (!mode) return;
+    const r = $("slide").getBoundingClientRect(), dx = (e.clientX - sx) / r.width, dy = (e.clientY - sy) / r.height;
+    if (mode === "move") { f.x = +Math.min(0.95, Math.max(-0.05, o.x + dx)).toFixed(4); f.y = +Math.min(0.95, Math.max(-0.05, o.y + dy)).toFixed(4); }
+    else f.w = +Math.min(1, Math.max(0.12, o.w + dx)).toFixed(4);
+    place();
+  });
+  const end = () => { if (!mode) return; mode = ""; d.classList.remove("act"); saveA(); };
+  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
+  d.addEventListener("click", e => e.stopPropagation());
+  return d;
+}
+function putFigOnSlide(svg) {
+  const k = pk(page), a = annots[k], pin = a && a.pins[popIdx]; if (!a) return;
+  const w = 0.42, x = pin ? Math.min(1 - w, Math.max(0, pin.x + 0.02)) : 0.55, y = pin ? Math.min(0.75, Math.max(0, pin.y + 0.02)) : 0.2;
+  (a.figs = a.figs || []).push({ svg: svg, x: +x.toFixed(4), y: +y.toFixed(4), w: w });
+  saveA(); redrawAnnots();
+  setStatus("示意圖已貼到投影片上：可以拖曳移動、拉右下角調大小", "ok");
+}
 function redrawAnnots() {
   const ink = $("ink"), sl = $("slide");
   ink.width = sl.width; ink.height = sl.height;
@@ -867,6 +916,7 @@ function redrawAnnots() {
   drawInk(ctx, ink.width, ink.height, a.strokes);
   const layer = $("pinLayer"); layer.textContent = "";
   closePop();
+  (a.figs || []).forEach((f, j) => layer.append(figEl(a, f, j)));
   a.pins.forEach((p, i) => {
     const m = document.createElement("div"); m.className = "pin"; m.textContent = i + 1;
     m.style.left = (p.x * 100) + "%"; m.style.top = (p.y * 100) + "%"; m.title = p.text || "";
@@ -897,7 +947,7 @@ function closePop() {
 }
 function openPop(i) {
   const a = annots[pk(page)]; if (!a || !a.pins[i]) return;
-  const marks = $("pinLayer").children, m = marks[i]; if (!m) return;
+  const marks = $("pinLayer").querySelectorAll(".pin"), m = marks[i]; if (!m) return;
   closePop(); popIdx = i; m.classList.add("sel");
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
   drawPinAnswers(a.pins[i]);
@@ -915,7 +965,7 @@ function openPop(i) {
 $("popText").addEventListener("input", () => {
   const a = annots[pk(page)]; if (!a || !a.pins[popIdx]) return;
   a.pins[popIdx].text = $("popText").value; saveA();
-  const m = $("pinLayer").children[popIdx]; if (m) m.title = $("popText").value;
+  const m = $("pinLayer").querySelectorAll(".pin")[popIdx]; if (m) m.title = $("popText").value;
 });
 $("popOk").onclick = closePop;
 
@@ -959,6 +1009,7 @@ function drawPinAnswers(pin) {
       im.onclick = () => { const w = (doc.defaultView || window).open(""); if (w) { w.document.title = "AI 示意圖"; const i2 = w.document.createElement("img"); i2.src = im.src; i2.style.cssText = "max-width:100%;background:#fff"; w.document.body.style.margin = "0"; w.document.body.append(i2); } };
       d.append(im);
     }
+    if (x.svg) { const put = doc.createElement("button"); put.className = "qput"; put.textContent = "把圖貼到投影片上"; put.onclick = () => putFigOnSlide(x.svg); d.append(put); }
     const del = doc.createElement("button"); del.className = "qdel"; del.textContent = "刪除這則回答";
     del.onclick = () => { pin.qa.splice(k, 1); saveA(); drawPinAnswers(pin); };
     d.append(del);
@@ -1129,7 +1180,7 @@ function hwSinkFor(id) {
     return txt => {
       pin.text = join(pin.text, txt); saveA();
       const a2 = annots[pk(page)], i = a2 ? a2.pins.indexOf(pin) : -1;
-      if (i >= 0) { const m = $("pinLayer").children[i]; if (m) m.title = pin.text; if (popIdx === i) $("popText").value = pin.text; }
+      if (i >= 0) { const m = $("pinLayer").querySelectorAll(".pin")[i]; if (m) m.title = pin.text; if (popIdx === i) $("popText").value = pin.text; }
     };
   }
   if (id === "pvNote") {
@@ -2088,12 +2139,22 @@ async function pageImage(n, a) {
   await p.render({ canvasContext: ctx, viewport: vp }).promise;
   if (a) {
     drawInk(ctx, c.width, c.height, a.strokes);
+    for (const f of (a.figs || [])) {
+      try {
+        const im = new Image(); im.src = svgSrc(f.svg); await im.decode();
+        const w = f.w * c.width, h = w * (im.naturalHeight || 360) / (im.naturalWidth || 640), x = f.x * c.width, y = f.y * c.height;
+        ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h); ctx.drawImage(im, x, y, w, h);
+        ctx.lineWidth = 2; ctx.strokeStyle = "#1f2a3d"; ctx.strokeRect(x, y, w, h);
+      } catch (e) {}
+    }
     (a.pins || []).forEach((pin, i) => {
-      const x = pin.x * c.width, y = pin.y * c.height;
-      ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fillStyle = "#e53935"; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(i + 1), x, y + 1);
+      const x = pin.x * c.width, y = pin.y * c.height, cy = y - 27, r = 16;
+      ctx.beginPath(); ctx.moveTo(x - 8, cy + 12); ctx.lineTo(x, y); ctx.lineTo(x + 8, cy + 12); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, cy, r + 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 5, cy + 12); ctx.lineTo(x, y - 3); ctx.lineTo(x + 5, cy + 12); ctx.closePath(); ctx.fillStyle = "#1f2a3d"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f5b041"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x, cy + 1);
     });
   }
   return c.toDataURL("image/jpeg", 0.82);
@@ -2110,7 +2171,7 @@ $("export").onclick = async () => {
     secs.set(k, { key: k, doc: i < 0 ? "" : k.slice(0, i), page: +(i < 0 ? k : k.slice(i + 1)) || 0 });
   };
   Object.keys(notes).forEach(k => { if (notes[k] && String(notes[k]).trim()) addSec(k); });
-  Object.keys(annots).forEach(k => { const a = annots[k]; if (a && ((a.pins && a.pins.length) || (a.strokes && a.strokes.length))) addSec(k); });
+  Object.keys(annots).forEach(k => { const a = annots[k]; if (a && ((a.pins && a.pins.length) || (a.strokes && a.strokes.length) || (a.figs && a.figs.length))) addSec(k); });
   const lk = l => (l.doc ? l.doc + "#" : "") + (l.page || 0);
   log.forEach(l => { if (l.star) addSec(lk(l)); });
   photos.forEach(ph => addSec(ph.k));
@@ -2133,7 +2194,7 @@ $("export").onclick = async () => {
     ".pg .photo{margin:10px 0;break-inside:avoid}.pg .photo img{width:auto;max-width:100%;max-height:560px;display:block}" +
     ".note{white-space:pre-wrap;background:#f3f6fa;border-radius:6px;padding:8px 10px;margin:6px 0}" +
     ".lbl{font-size:12px;color:#667;margin-top:8px}.star{background:#fff3c4;border-left:4px solid #e0a800;border-radius:4px;padding:6px 10px;margin:6px 0}" +
-    ".pinrow{display:flex;gap:8px;margin:5px 0;align-items:flex-start}.pn{flex:0 0 22px;height:22px;border-radius:50%;background:#e53935;color:#fff;font:bold 12px/22px sans-serif;text-align:center;margin-top:2px}" +
+    ".pinrow{display:flex;gap:8px;margin:5px 0;align-items:flex-start}.pn{flex:0 0 22px;height:22px;border-radius:50%;background:#1f2a3d;color:#f5b041;font:bold 12px/22px sans-serif;text-align:center;margin-top:2px}" +
     ".qa{margin:6px 0 0;padding:6px 8px;border-left:3px solid #2aa893;background:#f2faf8}.aisvg{max-width:520px;width:100%;margin-top:6px;border:1px solid #ccd}.pt{white-space:pre-wrap}.zh{font-size:16px}.en{font-size:13px;color:#667}.row{padding:5px 10px;margin:3px 0;border-left:4px solid transparent;break-inside:avoid}" +
     ".row.star{margin:6px 0}.t{font-size:11px;color:#99a}@media print{body{margin:0}}" +
     "</style></head><body>";
