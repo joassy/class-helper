@@ -438,7 +438,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 56</span>
+      <span id="ver">版本 57</span>
     </div>
   </span>
 </div>
@@ -974,7 +974,7 @@ const PIN_AI_MODEL = "claude-opus-5-5";   // 便條問答用最聰明的模型�
 const SYS_PINAI = "你是消防與災害應變無線通訊課程的資深助教，熟悉 MANET、無線電、HF／VHF／UHF、衛星通訊、ATAK、PACE 通信備援規劃與事件指揮系統。學員在投影片上貼了一張便條，便條內容就是學員的問題。\n回答原則：\n1. 精準優先：先用一兩句話直接回答問題本身，再補充最多 5 點，每點一行，用「・」開頭。全部文字不超過 250 字。\n2. 有根據：講師字幕裡有講到的，以講師說的為準。講師沒講、是你自己的專業知識，那一點開頭寫「（補充）」。不確定的事直接說不確定，絕對不要編造數字、規格、型號或法規名稱。\n3. 用台灣繁體中文，專有名詞用名詞表的說法，第一次出現時可寫成「中文（英文）」。\n4. 不要用 Markdown 標題、粗體或表格。\n畫圖：如果一張圖能讓答案更清楚（例如網路拓撲、訊號路徑、中繼與閘道的位置、通信分層、PACE 切換順序、流程），就在文字回答後面附一張示意圖，用 ```svg 開頭、``` 結尾的程式碼區塊，內容是一個完整的 SVG。SVG 規格：viewBox=\"0 0 640 360\"，白色背景（第一個元素畫一個填滿的白色矩形），文字用 font-family=\"Microsoft JhengHei, PingFang TC, sans-serif\"、大小 14 到 18，標籤用繁體中文，線條清楚、元素不要重疊、文字不要超出邊界，不要用外部圖片、字型或腳本。圖要準確反映你的文字回答，不要畫和答案無關的裝飾。不需要圖時就不要附。";
 let pinAsking = false;
 async function askPinAI(system, user) {
-  const tries = [[PIN_AI_MODEL, { maxTokens: 16000, effort: "high" }], [HW_MODEL, { maxTokens: 12000, effort: "medium" }], [null, { maxTokens: 8000 }]];
+  const tries = [[PIN_AI_MODEL, { maxTokens: 12000, effort: "medium" }], [HW_MODEL, { maxTokens: 12000, effort: "medium" }], [null, { maxTokens: 8000 }]];
   let last;
   for (const [m, o] of tries) {
     try { return await callAI(system, user, null, m, o); }
@@ -1035,7 +1035,7 @@ $("popAsk").onclick = async () => {
     + (prev ? prev + "\n\n" : "")
     + "學員這次的問題：\n" + q;
   pinAsking = true; $("popAsk").disabled = true; $("popAsk").textContent = "AI 思考中…";
-  setStatus("AI 正在回答便條上的問題（約需半分鐘）…", "ok");
+  setStatus("AI 正在回答便條上的問題（約需 20 秒）…", "ok");
   try {
     const r = splitAnswer(await askPinAI(SYS_PINAI, user));
     if (!r.a && !r.svg) throw new Error("AI 沒有回答內容");
