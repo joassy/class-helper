@@ -591,6 +591,9 @@
   html.light #selBar #selPin { color:#8a6100; border-color:#ecd27c; }
   html.light #unitSel option { background:#fff; }
   html.light .fig { border-color:#8a96a8; }
+  #pageInfo { cursor:text; border-radius:8px; padding:3px 6px; }
+  #pageInfo:hover { background:var(--panel2); box-shadow:inset 0 0 0 1px var(--line); }
+  #pageIn { font-size:15px; font-weight:600; text-align:center; padding:3px 6px; border-radius:8px; border:1px solid var(--ok); background:var(--bg); color:var(--text); outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); font-variant-numeric:tabular-nums; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -609,7 +612,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 63</span>
+      <span id="ver">版本 64</span>
     </div>
   </span>
 </div>
@@ -660,7 +663,7 @@
     <div id="slideHead">
     <div id="nav">
       <button id="prev" title="上一頁（鍵盤 ←）" aria-label="上一頁"></button>
-      <span id="pageInfo">尚未載入投影片</span>
+      <span id="pageInfo" title="點一下輸入頁碼直接跳頁">尚未載入投影片</span><input id="pageIn" type="text" inputmode="numeric" hidden aria-label="輸入頁碼跳頁">
       <button id="next" title="下一頁（鍵盤 →）" aria-label="下一頁"></button>
       <select id="unitSel" hidden title="跳到某個單元（讀取 PDF 裡的書籤）" aria-label="跳到單元"></select>
       <button id="fsBtn" hidden>全螢幕</button>
@@ -1034,6 +1037,26 @@ async function showPage(n) {
 }
 let wantPage = 0;
 const turn = d => showPage((wantPage || page) + d);
+
+// ---------- 點頁碼可以輸入數字直接跳頁 ----------
+function openPageIn() {
+  if (!pdf) return;
+  const pi = $("pageIn"); pi.value = page || 1; pi.placeholder = "1–" + pdf.numPages;
+  pi.style.width = Math.max(64, $("pageInfo").offsetWidth) + "px";
+  $("pageInfo").hidden = true; pi.hidden = false; pi.focus(); pi.select();
+}
+function closePageIn(go) {
+  const pi = $("pageIn"); if (pi.hidden) return;
+  const n = parseInt(String(pi.value).replace(/[^0-9]/g, ""), 10);
+  pi.hidden = true; $("pageInfo").hidden = false;
+  if (go && pdf && n >= 1) showPage(Math.min(n, pdf.numPages));
+}
+$("pageInfo").addEventListener("click", openPageIn);
+$("pageIn").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); closePageIn(true); }
+  else if (e.key === "Escape") { e.preventDefault(); closePageIn(false); }
+});
+$("pageIn").addEventListener("blur", () => closePageIn(true));
 $("prev").onclick = () => turn(-1);
 $("next").onclick = () => turn(1);
 window.addEventListener("resize", () => { if (pdf) showPage(page); });
