@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>上課小幫手</title>
+<script>try { if (localStorage.getItem("ch_theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}</script>
 <style>
   :root { --bg:#14181f; --panel:#1d232d; --line:#303a48; --text:#e8ecf2; --dim:#94a0b3; --accent:#ffb347; --ok:#5fd08a; --bad:#ff7b72; }
   * { box-sizing:border-box; }
@@ -497,6 +498,99 @@
   #slideHead #penOnlyBox { order:10; }
   #unitSel option { background:#202737; color:var(--text); }
   #left.popped #unitSel { width:220px; font-size:15px; padding:8px; }
+  /* ===== v63 載入 PDF 按鈕、診斷資訊 ===== */
+  #fileBtn { position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer; max-width:240px; }
+  #fileBtn #file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  #fileBtn .fb { font-size:13px; padding:5px 11px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--text); white-space:nowrap; }
+  #fileBtn:hover .fb { border-color:var(--ok); }
+  #fileBtn:focus-within .fb { outline:2px solid var(--ok); outline-offset:2px; }
+  #fileName { font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:130px; }
+  body:not(.diagOn) #diag { display:none !important; }
+
+  /* ===== v63 白底主題（更多 → 白底畫面） ===== */
+  html.light { --bg:#f3f5f8; --panel:#ffffff; --panel2:#eef1f5; --line:#d5dbe4; --text:#172033; --dim:#5b6678; --accent:#b06a00; --ok:#0b7a66; --bad:#c0392b; --ink:#172033; color-scheme:light; }
+  html.light ::-webkit-scrollbar-thumb { background-color:#c3cad5; }
+  html.light ::selection { background:#0b7a6633; }
+  html.light button { color:#2b3547; }
+  html.light button:hover { background:#e9edf3; border-color:#d5dbe4; color:#172033; }
+  html.light button:active { background:#dde3eb; }
+  html.light button.on { background:#c62828; border-color:#c62828; color:#fff; }
+  html.light #cfgSave, html.light #fbSave, html.light #bkPick, html.light #askGo, html.light #popOk, html.light #pvClose, html.light #hwPad #hwGo { background:#172033; border-color:#172033; color:#fff; }
+  html.light #cfgSave:hover, html.light #fbSave:hover, html.light #bkPick:hover, html.light #askGo:hover, html.light #popOk:hover, html.light #pvClose:hover, html.light #hwPad #hwGo:hover { background:#2c3a55; border-color:#2c3a55; color:#fff; }
+  html.light #popDel, html.light #pvDel, html.light #clear { color:#b3261e; }
+  html.light #popDel:hover, html.light #pvDel:hover, html.light #clear:hover { background:#fdecea; border-color:#eaa49b; color:#8a1f14; }
+  html.light #bar { border-bottom-color:#d5dbe4; box-shadow:0 1px 3px rgba(20,30,50,.05); }
+  html.light #bar .row2 { background:#f7f9fb; border-top-color:#e3e7ee; }
+  html.light #bar .opts input[type=checkbox]:not(:checked) { background:#c9d0db; }
+  html.light .hwBox canvas { box-shadow:0 0 0 1px #cfd6e0; border-radius:8px; }
+  html.light #bar .opts input[type=checkbox]::after, html.light #bar .opts input[type=checkbox]:checked::after { background:#fff; }
+  html.light #listen { background:#172033; border-color:#172033; color:#fff; }
+  html.light #listen:hover { background:#2c3a55; border-color:#2c3a55; color:#fff; }
+  html.light #listen.on { background:#d32f2f; border-color:#d32f2f; color:#fff; box-shadow:0 0 0 4px #d32f2f26; }
+  html.light #langBtn.zh { background:#dff3ee; border-color:#0b7a66; color:#0a5c4d; }
+  html.light #meter { background:#e3e7ee; box-shadow:inset 0 0 0 1px #cfd6e0; }
+  html.light #redoBtn { border-color:#e0b25c; }
+  html.light #redoBtn:hover { background:#fff4dc; }
+  html.light #ver { color:#7a8599; }
+  html.light #cfg, html.light #camCfg, html.light #bkCfg { background:#f7f9fb; border-bottom-color:#d5dbe4; }
+  html.light #glossIn, html.light #fbIn, html.light #cfg input { background:#fff; }
+  html.light #left { background:linear-gradient(180deg, #f6f8fb 0%, #eceff4 100%); }
+  html.light #tools { background:#fff; box-shadow:0 2px 8px rgba(20,30,50,.07); }
+  html.light #tools button.on { background:#ffc861; border-color:#e9a93a; color:#3b2500; }
+  html.light #tools #penOpts .pc.on { box-shadow:0 0 0 2px #fff, 0 0 0 4px #e9a93a; border-color:#fff; }
+  html.light #slide { box-shadow:0 0 0 1px #cfd6e0, 0 10px 28px rgba(20,30,50,.14); }
+  html.light #empty { border-color:#c3cad5; background:#ffffffb3; }
+  html.light #split { background:#dfe4eb; }
+  html.light #split::after { background:#b7c0cc; }
+  html.light #split:hover::after, html.light #split.drag::after { background:#fff; }
+  html.light #photos img { border-color:#d5dbe4; }
+  html.light #note { background:#fff; }
+  html.light #hits span { background:#fff1d6; color:#8a5300; }
+  html.light #right { background:#f8fafc; }
+  html.light .line:hover { background:#eef2f7; }
+  html.light .line .meta { color:#6b7689; }
+  html.light .line .en { color:#56627a; }
+  html.light .line .en.raw { color:#5e6a80; }
+  html.light .line .zh { color:#263248; }
+  html.light .line:last-child { background:#e8f5f2; border-left-color:#0b7a66; }
+  html.light .line:last-child .zh { color:#0f1828; }
+  html.light .line:last-child .en { color:#46526a; }
+  html.light .line.star, html.light .line.star:last-child { background:#fff4d6; border-left-color:#e9a93a; }
+  html.light .line.star:hover { background:#ffedc2; }
+  html.light .line.star .zh { color:#1d1606; }
+  html.light .line.star .meta { color:#8a5300; }
+  html.light #interim { background:#eef6f4; border-top-color:#dfe6ec; color:#0a5c4d; }
+  html.light #diag { color:#7d889b !important; background:#f8fafc; }
+  html.light #ask { background:#f8fafc; border-top-color:#e1e6ec; }
+  html.light #pinPop, html.light .hwBox { background:#fff; border-color:#cfd6e0; box-shadow:0 18px 40px rgba(20,30,50,.18); }
+  html.light #photoView { background:rgba(240,243,247,.97); }
+  html.light #photoView #pvTools #pvPen.on, html.light #photoView #pvTools .pvw.on { background:#ffc861; border-color:#e9a93a; color:#3b2500; }
+  html.light #photoView textarea { background:#fff; }
+  html.light #hwToast { background:#fff; }
+  html.light #bar .grp + .grp { border-left-color:#e1e6ec; }
+  html.light #status { background:#fff; border-color:#d5dbe4; }
+  html.light #status.ok { border-color:#9fd7cb; }
+  html.light #status.bad { color:#8a1f14; background:#fdecea; border-color:#eaa49b; }
+  html.light #statusRow:has(#status.bad) { border-bottom-color:#d5dbe4; }
+  html.light #moreMenu { background:#fff; border-color:#d5dbe4; box-shadow:0 14px 34px rgba(20,30,50,.16); }
+  html.light #moreMenu label:hover { background:#eef2f7; }
+  html.light #moreMenu .sep { background:#e3e7ee; }
+  html.light #capHead, html.light #nav, html.light #slideHead { border-bottom-color:#e3e7ee; }
+  html.light #slideHead #nav { border-right-color:#e1e6ec; }
+  html.light #bar > .grp #clear { border-color:#f0c4bf; }
+  html.light #popAsk { border-color:#9fd7cb; }
+  html.light #popAsk:hover { background:#0b7a66; border-color:#0b7a66; color:#fff; }
+  html.light #popAns .qa { background:#f2f8f7; }
+  html.light #pinPop .psec { background:#f8fafc; }
+  html.light #secNote { border-color:#ecd27c; }
+  html.light #secNote .sh b { color:#8a6100; }
+  html.light #secAsk { border-color:#9fd7cb; }
+  html.light #popFigs img, html.light #popAns img { box-shadow:0 0 0 1px #d5dbe4; }
+  html.light #selBar { background:#fff; border-color:#cfd6e0; box-shadow:0 8px 22px rgba(20,30,50,.16); }
+  html.light #selBar #selAsk { border-color:#9fd7cb; }
+  html.light #selBar #selPin { color:#8a6100; border-color:#ecd27c; }
+  html.light #unitSel option { background:#fff; }
+  html.light .fig { border-color:#8a96a8; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -505,17 +599,17 @@
 
 <div id="bar" role="toolbar" aria-label="主要工具列">
   <span class="grp main"><button id="listen">開始聽</button><button id="langBtn" title="講師換語言時按一下。中文會直接顯示成字幕，不翻譯。">聽：英文</button><span id="meterBox" title="麥克風收到的音量">🎚 <span id="meter"><span id="meterFill"></span></span></span></span>
-  <span class="grp"><label title="選擇這堂課的講義 PDF"><input type="file" id="file" accept="application/pdf"></label></span>
+  <span class="grp"><label id="fileBtn" title="選擇這堂課的投影片 PDF"><input type="file" id="file" accept="application/pdf"><span class="fb">載入 PDF</span><span id="fileName"></span></label></span>
   <span class="grp"><button id="export">匯出筆記</button><button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button><button id="bkBtn" title="自動把字幕、筆記、筆跡、照片存一份到這台電腦的資料夾">備份</button><span id="bkStat"></span></span>
   <span class="grp"><button id="redoBtn" hidden title="斷網或 AI 失敗時沒翻好的句子，按一下重新翻譯"></button><span id="engine"></span></span>
   <span class="grp"><button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片。請先匯出筆記。">清除紀錄</button></span>
   <span class="grp end">
     <button id="moreBtn" title="設定、AI 翻譯、清除紀錄" aria-haspopup="true">更多</button>
     <div id="moreMenu" hidden>
-      <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
+      <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 62</span>
+      <span id="ver">版本 63</span>
     </div>
   </span>
 </div>
@@ -742,7 +836,21 @@ let aiKey = "", aiModel = DEFAULT_MODEL;
 try { aiKey = localStorage.getItem("ch_key") || ""; aiModel = localStorage.getItem("ch_model") || DEFAULT_MODEL; } catch (e) {}
 $("keyIn").value = aiKey; $("modelIn").value = aiModel;
 $("glossIn").value = gloss; $("sendSlide").checked = sendSlide;
-$("glossReset").onclick = () => { $("glossIn").value = DEFAULT_GLOSS; };
+$("glossReset").onclick = () => { if (confirm("要把名詞表換回預設內容嗎？你自己加的名詞會被清掉（按「儲存」前都還可以關掉設定不存）。")) $("glossIn").value = DEFAULT_GLOSS; };
+// ---------- v63：白底主題、診斷資訊開關、載入 PDF 按鈕 ----------
+function applyTheme(light) {
+  [document, slideDoc].forEach(d => { if (d && d.documentElement) d.documentElement.classList.toggle("light", light); });
+}
+$("themeLight").checked = document.documentElement.classList.contains("light");
+$("themeLight").addEventListener("change", () => {
+  const on = $("themeLight").checked; applyTheme(on);
+  try { localStorage.setItem("ch_theme", on ? "light" : "dark"); } catch (e) {}
+});
+try { $("showDiag").checked = localStorage.getItem("ch_diag") === "1"; } catch (e) {}
+document.body.classList.toggle("diagOn", $("showDiag").checked);
+$("showDiag").addEventListener("change", () => { document.body.classList.toggle("diagOn", $("showDiag").checked); try { localStorage.setItem("ch_diag", $("showDiag").checked ? "1" : "0"); } catch (e) {} });
+$("file").addEventListener("change", () => { const f = $("file").files[0]; $("fileName").textContent = f ? f.name : ""; $("fileName").title = f ? f.name : ""; });
+
 $("cfgBtn").onclick = () => { $("cfg").hidden = !$("cfg").hidden; };
 $("camBtn").onclick = () => { $("camCfg").hidden = !$("camCfg").hidden; if (!$("camCfg").hidden && fbCfg) showQR(); };
 $("cfgSave").onclick = () => {
@@ -1551,7 +1659,7 @@ function popOut() {
   $("split").hidden = true; $("fsBtn").hidden = false; $("dockBtn").hidden = false;
   $("popBtn").textContent = "收回投影片";
   d.addEventListener("keydown", navKeys);
-  d.addEventListener("pointerdown", popOutside);
+  d.documentElement.classList.toggle("light", document.documentElement.classList.contains("light"));
   w.addEventListener("resize", () => { if (pdf && slideDoc) showPage(page); });
   w.addEventListener("pagehide", dockBack);
   setTimeout(() => { if (pdf && slideDoc) showPage(page || 1); }, 150);
