@@ -594,6 +594,15 @@
   #pageInfo { cursor:text; border-radius:8px; padding:3px 6px; }
   #pageInfo:hover { background:var(--panel2); box-shadow:inset 0 0 0 1px var(--line); }
   #pageIn { font-size:15px; font-weight:600; text-align:center; padding:3px 6px; border-radius:8px; border:1px solid var(--ok); background:var(--bg); color:var(--text); outline:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); font-variant-numeric:tabular-nums; }
+  #bkList { flex-basis:100%; display:flex; flex-direction:column; gap:4px; max-height:46vh; overflow:auto; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+  #bkList .bkTop { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  #bkList .bkTop .hint { flex:1; font-size:12px; }
+  #bkList .bkRow { display:grid; grid-template-columns:110px 110px 1fr; grid-template-rows:auto auto; gap:2px 12px; text-align:left; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); white-space:normal; }
+  #bkList .bkRow:hover { border-color:var(--ok); }
+  #bkList .bkWhen { font-weight:700; font-variant-numeric:tabular-nums; }
+  #bkList .bkKind { color:var(--dim); font-size:12px; align-self:center; }
+  #bkList .bkSum { font-size:13px; align-self:center; }
+  #bkList .bkDoc { grid-column:3; font-size:12px; color:var(--dim); }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -612,7 +621,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 65</span>
+      <span id="ver">版本 66</span>
     </div>
   </span>
 </div>
@@ -655,6 +664,7 @@
   <button id="bkRestore">從備份還原</button>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
   <span id="bkInfo" class="hint"></span>
+  <div id="bkList" hidden></div>
   <div class="cfgrow hint">選好資料夾後，有新內容時每 10 分鐘自動存一次，按停止、匯出時也會存。每天一個檔，另外保留上一份。投影片 PDF 也會複製一份到這個資料夾（同一個檔只複製一次），還原時會自動載入。<br>每次重新打開網頁，要按一下「備份」再按「允許」，才會繼續自動存（這是 Chrome 的規定）。備份檔裡有筆記和照片，請不要轉傳。</div>
 </div>
 
@@ -987,7 +997,7 @@ async function loadPdfFile(f) {
     await loadUnits();
     $("empty").hidden = true; $("slideBox").hidden = false;
     await showPage(1);
-    curFile = f; $("fileName").textContent = f.name; $("fileName").title = f.name; bkDirty = true;
+    curFile = f; try { localStorage.setItem("ch_lastDoc", f.name); } catch (e) {} $("fileName").textContent = f.name; $("fileName").title = f.name; bkDirty = true;
     setStatus("投影片已載入，共 " + pdf.numPages + " 頁", "ok");
     return true;
   } catch (err) {
@@ -2176,7 +2186,7 @@ function bkShow() {
 }
 function bkBlob() {
   // 照片一張一張接起來，不組成一個超大的字串，存檔時畫面才不會卡
-  const head = JSON.stringify({ app: "class-helper", fmt: 1, ver: $("ver").textContent, t: Date.now(), doc: curFile ? curFile.name : (curDoc || ""), notes: notes, log: log, annots: annots });
+  const head = JSON.stringify({ app: "class-helper", fmt: 1, ver: $("ver").textContent, t: Date.now(), doc: curFile ? curFile.name : (curDoc || lastDocName()), notes: notes, log: log, annots: annots });
   const parts = [head.slice(0, -1), ',"photos":['];
   photos.forEach((ph, i) => { if (i) parts.push(","); parts.push(JSON.stringify(ph)); });
   parts.push("]}");
@@ -2242,7 +2252,7 @@ async function bkPick() {
 $("bkBtn").onclick = async () => {
   $("bkCfg").hidden = !$("bkCfg").hidden;
   if (bkDir && !bkGranted) {            // 重開網頁後第一次按：請 Chrome 再允許一次
-    if (await bkAllow(true)) { $("bkCfg").hidden = true; await doBackup("auto"); setStatus("自動備份已恢復", "ok"); }
+    if (await bkAllow(true)) { $("bkCfg").hidden = true; if (bkDirty) await doBackup("auto"); setStatus("自動備份已恢復", "ok"); }
   }
 };
 $("bkPick").onclick = bkPick;
@@ -2252,9 +2262,12 @@ $("bkNow").onclick = async () => {
   if (await doBackup("manual")) setStatus("已備份到「" + bkDir.name + "」資料夾", "ok");
   else setStatus(bkErr ? "備份失敗：" + bkErr : "目前沒有內容可以備份", bkErr ? "bad" : "");
 };
-$("bkRestore").onclick = () => { $("bkFile").value = ""; $("bkFile").click(); };
-$("bkFile").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f) return;
+$("bkRestore").onclick = () => showBkList();
+function lastDocName() { try { return localStorage.getItem("ch_lastDoc") || ""; } catch (e) { return ""; } }
+$("bkFile").addEventListener("change", e => restoreFrom(e.target.files[0]));
+async function restoreFrom(f) {
+  if (!f) return;
+  $("bkList").hidden = true;
   let o;
   try { o = JSON.parse(await f.text()); } catch (err) { return setStatus("這個檔案讀不了，可能不是備份檔", "bad"); }
   const isObj = x => x && typeof x === "object" && !Array.isArray(x);
@@ -2278,7 +2291,45 @@ $("bkFile").addEventListener("change", async e => {
     pdfMsg = got ? "，投影片也從備份資料夾載入了" : "。請再按「載入 PDF」選「" + o.doc + "」";
   }
   setStatus("已還原：" + log.length + " 段字幕、" + photos.length + " 張照片" + pdfMsg, got_ok(pdfMsg));
-});
+}
+// 「從備份還原」：有備份資料夾時，直接列出資料夾裡的備份讓你挑（新的在上面），不用自己找檔案
+async function showBkList() {
+  const box = $("bkList");
+  if (!(bkDir && await bkAllow(true))) { $("bkFile").value = ""; $("bkFile").click(); return; }
+  box.hidden = false; box.textContent = "讀取備份資料夾中…";
+  const items = [];
+  try {
+    for await (const [n, h] of bkDir.entries()) {
+      if (h.kind !== "file" || !/^上課備份-.*\.json$/i.test(n)) continue;
+      const f = await h.getFile(); items.push(f);
+    }
+  } catch (e) { box.textContent = "讀不到備份資料夾：" + ((e && e.message) || e); return; }
+  items.sort((a, b) => b.lastModified - a.lastModified);
+  box.textContent = "";
+  const top = document.createElement("div"); top.className = "bkTop";
+  top.innerHTML = "<b>選一份要還原的備份</b><span class='hint'>新的在上面；畫面上目前的內容會被換掉（會先另存一份「還原前」）</span>";
+  const other = document.createElement("button"); other.textContent = "從其他位置選檔…"; other.onclick = () => { $("bkFile").value = ""; $("bkFile").click(); };
+  const cancel = document.createElement("button"); cancel.textContent = "取消"; cancel.onclick = () => { box.hidden = true; };
+  top.append(other, cancel); box.append(top);
+  if (!items.length) { const e = document.createElement("div"); e.className = "hint"; e.textContent = "這個資料夾裡還沒有備份檔。"; box.append(e); return; }
+  for (const f of items.slice(0, 15)) {
+    let o = null; try { o = JSON.parse(await f.text()); } catch (e) {}
+    const row = document.createElement("button"); row.className = "bkRow";
+    const kind = /還原前/.test(f.name) ? "還原前自動另存" : /清除前/.test(f.name) ? "清除前自動另存" : /上一份/.test(f.name) ? "當天前一次備份" : "當天最後一次備份";
+    const t = new Date((o && o.t) || f.lastModified).toLocaleString("zh-TW", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const nPins = o && o.annots ? Object.values(o.annots).reduce((n, a) => n + ((a && a.pins) ? a.pins.length : 0), 0) : 0;
+    const nNotes = o && o.notes ? Object.values(o.notes).filter(v => String(v || "").trim()).length : 0;
+    const a = document.createElement("span"); a.className = "bkWhen"; a.textContent = t;
+    const b = document.createElement("span"); b.className = "bkKind"; b.textContent = kind;
+    const c = document.createElement("span"); c.className = "bkSum";
+    c.textContent = o ? (o.log || []).length + " 段字幕・" + nNotes + " 頁筆記・" + nPins + " 張便條・" + ((o.photos || []).length) + " 張照片" : "這個檔案讀不了";
+    const d = document.createElement("span"); d.className = "bkDoc"; d.textContent = o && o.doc ? "投影片：" + o.doc : "沒有記錄投影片";
+    row.append(a, b, c, d);
+    row.disabled = !o;
+    row.onclick = () => restoreFrom(f);
+    box.append(row);
+  }
+}
 function got_ok(m) { return /請再按/.test(m) ? "bad" : "ok"; }
 // 每分鐘看一次：有新內容，而且距離上次備份滿 10 分鐘，就存
 setInterval(() => { if (bkDirty && Date.now() - bkLast >= 10 * 60000) doBackup("auto"); else bkShow(); }, 60000);
