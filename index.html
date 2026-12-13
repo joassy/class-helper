@@ -485,6 +485,11 @@
   .textLayer .endOfContent { display:block; position:absolute; inset:100% 0 0; z-index:-1; cursor:default; user-select:none; }
   .textLayer.selecting .endOfContent { top:0; }
   #slideBox.mode-pin .textLayer, #slideBox.mode-pen .textLayer, #slideBox.mode-erase .textLayer { pointer-events:none; user-select:none; }
+  #selBar { position:absolute; z-index:6; display:flex; gap:4px; padding:4px; line-height:normal; background:#202737; border:1px solid #4a5570; border-radius:10px; box-shadow:0 8px 22px rgba(4,6,12,.55); white-space:nowrap; }
+  #selBar[hidden] { display:none; }
+  #selBar button { font-size:13px; padding:4px 10px; border-radius:7px; }
+  #selBar #selAsk { color:var(--ok); border-color:#235a52; }
+  #selBar #selPin { color:#ffd75e; border-color:#6b5a2a; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -503,7 +508,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 60</span>
+      <span id="ver">版本 61</span>
     </div>
   </span>
 </div>
@@ -588,7 +593,7 @@
     </div>
     <div id="slideWrap">
       <div id="empty">請用左上角選擇 PDF 投影片。<br>沒有投影片也可以直接按「開始聽」，只用字幕翻譯。</div>
-      <div id="slideBox" hidden><canvas id="slide"></canvas><canvas id="ink"></canvas><canvas id="inkPred"></canvas><div id="txtLayer" class="textLayer"></div><div id="pinLayer"></div></div>
+      <div id="slideBox" hidden><canvas id="slide"></canvas><canvas id="ink"></canvas><canvas id="inkPred"></canvas><div id="txtLayer" class="textLayer"></div><div id="selBar" hidden><button id="selAsk">用這段問 AI</button><button id="selPin">釘成便條</button></div><div id="pinLayer"></div></div>
     </div>
     <div id="hits"></div>
     <div id="photos"></div>
@@ -853,7 +858,7 @@ async function showPage(n) {
     c.style.width = (vp.width / dpr) + "px";
     await p.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
     // 文字層：讓投影片上的字可以像 PDF 閱讀器一樣用滑鼠選取、複製
-    const tl = $("txtLayer"); tl.textContent = "";
+    const tl = $("txtLayer"); tl.textContent = ""; hideSelBar();
     try {
       const css = p.getViewport({ scale: width / base.width });
       tl.style.setProperty("--scale-factor", css.scale);
@@ -1220,6 +1225,54 @@ function pinFromCaption(l) {
   setTool("pin", "請在投影片上點一下，把這句釘在那個位置");
   pendingPin = { zh: l.zh || "", en: l.en };
 }
+
+// ---------- 選取投影片文字後跳出小按鈕：用這段問 AI／釘成便條 ----------
+let selText = "", selPt = null;
+function hideSelBar() { $("selBar").hidden = true; }
+function selNow() {
+  const tl = $("txtLayer"), sel = tl.ownerDocument.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const rg = sel.getRangeAt(0);
+  if (!tl.contains(rg.commonAncestorContainer)) return null;
+  const t = sel.toString().replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  const rs = [...rg.getClientRects()].filter(r => r.width > 1);
+  return rs.length ? { t: t, first: rs[0], last: rs[rs.length - 1] } : null;
+}
+$("txtLayer").addEventListener("mouseup", () => setTimeout(() => {
+  const s = selNow(); if (!s) return hideSelBar();
+  selText = s.t; selPt = { x: s.first.left + 4, y: s.first.top + s.first.height / 2 };
+  const bar = $("selBar"), box = $("slideBox").getBoundingClientRect();
+  bar.hidden = false;
+  let x = s.last.right - box.left + 6, y = s.last.bottom - box.top + 6;
+  x = Math.min(x, box.width - bar.offsetWidth - 4); x = Math.max(4, x);
+  if (y + bar.offsetHeight > box.height - 4) y = s.first.top - box.top - bar.offsetHeight - 6;
+  bar.style.left = x + "px"; bar.style.top = Math.max(4, y) + "px";
+}, 0));
+$("selBar").addEventListener("mousedown", e => e.preventDefault());   // 按按鈕時不要把選取清掉
+$("txtLayer").addEventListener("mousedown", hideSelBar);
+$("slideWrap").addEventListener("scroll", hideSelBar);
+function pinAtSel(text) {
+  if (!page || !selPt) return null;
+  const a = getA(), r = $("slide").getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (selPt.x - r.left) / r.width)), y = Math.min(1, Math.max(0, (selPt.y - r.top) / r.height));
+  a.pins.push({ x: +x.toFixed(4), y: +y.toFixed(4), text: text, en: "" });
+  saveA(); redrawAnnots();
+  return a.pins.length - 1;
+}
+$("selPin").onclick = () => {
+  const t = selText; hideSelBar(); $("txtLayer").ownerDocument.getSelection().removeAllRanges();
+  const i = pinAtSel("「" + t + "」\n"); if (i == null) return;
+  openPop(i); const ta = $("popText"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+};
+$("selAsk").onclick = () => {
+  const t = selText; hideSelBar(); $("txtLayer").ownerDocument.getSelection().removeAllRanges();
+  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「更多」→「AI 翻譯和名詞表」", "bad");
+  let i = $("pinPop").hidden ? -1 : popIdx;
+  if (i < 0) { i = pinAtSel(""); if (i == null) return; openPop(i); }
+  $("askText").value = "投影片上這段「" + t + "」是什麼意思？請解釋，並說明它在這一頁的重點。";
+  $("popAsk").click();
+};
 $("slideBox").addEventListener("pointerdown", notePtr, true);
 $("txtLayer").addEventListener("mousedown", () => { const t = $("txtLayer"); t.classList.add("selecting"); t.ownerDocument.addEventListener("mouseup", () => t.classList.remove("selecting"), { once: true }); });
 $("slideBox").addEventListener("click", e => {
