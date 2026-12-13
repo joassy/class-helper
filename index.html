@@ -619,6 +619,15 @@
   html.light #courseCfg #cResume { color:#fff; }
   /* v68 舊的資料夾自動備份已改由課程檔取代，介面上不再顯示 */
   #bkStat, #bkCfg { display:none !important; }
+  /* v69 文案精簡與狀態樣式 */
+  #empty b { font-weight:600; font-size:15px; color:var(--text); }
+  #empty .sub { font-size:13px; color:var(--dim); }
+  #courseName { color:var(--dim); }
+  #courseName.warn { color:var(--accent); }
+  #moreMenu #clear { color:#e59188; border:none; text-align:left; }
+  html.light #moreMenu #clear { color:#b3261e; }
+  #courseBtn::before { content:""; display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.42em; vertical-align:-.19em; background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
+  #courseBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z'/%3E%3C/svg%3E"); }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -628,17 +637,18 @@
 <div id="bar" role="toolbar" aria-label="主要工具列">
   <span class="grp main"><button id="listen">開始聽</button><button id="langBtn" title="講師換語言時按一下。中文會直接顯示成字幕，不翻譯。">聽：英文</button><span id="meterBox" title="麥克風收到的音量">🎚 <span id="meter"><span id="meterFill"></span></span></span></span>
   <span class="grp"><label id="fileBtn" title="選擇這堂課的投影片 PDF"><input type="file" id="file" accept="application/pdf"><span class="fb">載入 PDF</span><span id="fileName"></span></label></span>
-  <span class="grp"><button id="courseBtn" title="一門課一個檔，含投影片和所有筆記，自動儲存" aria-haspopup="true">檔案</button><span id="courseName" title="目前的課程檔">未存檔</span></span>
+  <span class="grp"><button id="courseBtn" title="一門課一個檔，含投影片和所有筆記，自動儲存" aria-haspopup="true">檔案</button><span id="courseName" title="目前的課程檔">未儲存</span></span>
   <span class="grp"><button id="bkBtn" hidden></button><button id="export">匯出筆記</button><button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button><span id="bkStat"></span></span>
   <span class="grp"><button id="redoBtn" hidden title="斷網或 AI 失敗時沒翻好的句子，按一下重新翻譯"></button><span id="engine"></span></span>
-  <span class="grp"><button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片。請先匯出筆記。">清除紀錄</button></span>
+
   <span class="grp end">
     <button id="moreBtn" title="設定、AI 翻譯、清除紀錄" aria-haspopup="true">更多</button>
     <div id="moreMenu" hidden>
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 68</span>
+      <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
+      <span id="ver">版本 69</span>
     </div>
   </span>
 </div>
@@ -650,12 +660,12 @@
   <span>模型</span>
   <input id="modelIn" placeholder="claude-haiku-5-5">
   <button id="cfgSave">儲存</button>
-  <span class="hint">留空白就用一般翻譯。金鑰不要放到 GitHub 上。</span>
+  <span class="hint">留空則用一般翻譯</span>
   <div class="cfgrow">
     <label><input type="checkbox" id="sendSlide"> 把當頁投影片文字也傳給 AI 參考（教材不能外流時請不要勾）</label>
   </div>
   <div class="cfgrow">
-    <div class="hint">名詞表：一行一個，格式是「英文 = 中文」。行首加 * 的詞，翻譯時會寫成「中文（英文）」；不想並列就把 * 刪掉。可以自己增加或修改，只存在這台電腦。</div>
+    <div class="hint">名詞表：每行「英文 = 中文」，開頭加 * 會顯示成「中文（英文）」</div>
     <textarea id="glossIn" spellcheck="false"></textarea>
     <button id="glossReset">還原成預設名詞表</button>
   </div>
@@ -663,7 +673,7 @@
 
 <div id="camCfg" hidden>
   <div class="cfgrow">
-    <div class="hint">手機拍照同步：把 Firebase 專案設定裡的 firebaseConfig 整段貼在這裡。只存在這台電腦，不要放到 GitHub。</div>
+    <div class="hint">貼上 Firebase 的 firebaseConfig</div>
     <textarea id="fbIn" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", appId: "..." };'></textarea>
   </div>
   <button id="fbSave">儲存並連線</button>
@@ -733,13 +743,13 @@
     </div>
     </div>
     <div id="slideWrap">
-      <div id="empty">請用左上角選擇 PDF 投影片。<br>沒有投影片也可以直接按「開始聽」，只用字幕翻譯。</div>
+      <div id="empty"><b>拖曳 PDF 到這裡，或按「載入 PDF」</b><br><span class="sub">沒有投影片也能直接按「開始聽」</span></div>
       <div id="slideBox" hidden><canvas id="slide"></canvas><canvas id="ink"></canvas><canvas id="inkPred"></canvas><div id="txtLayer" class="textLayer"></div><div id="selBar" hidden><button id="selAsk">用這段問 AI</button><button id="selPin">釘成便條</button></div><div id="pinLayer"></div></div>
     </div>
     <div id="hits"></div>
     <div id="photos"></div>
     <input type="file" id="photoFile" accept="image/*" multiple hidden>
-    <div id="noteRow"><textarea id="note" placeholder="這一頁的筆記（會自動儲存）"></textarea><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
+    <div id="noteRow"><textarea id="note" placeholder="本頁筆記"></textarea><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
     <div id="photoView" hidden>
       <div id="pvLeft"><div id="pvBox"><img id="pvImg" alt="實作照片"><canvas id="pvInk"></canvas></div></div>
       <div id="pvRight">
@@ -769,7 +779,7 @@
     </div>
     <div id="hwToast" hidden>手寫辨識中…</div>
     <div id="pinPop" hidden>
-      <div class="ph"><span class="num" id="popNum"></span><span class="ttl">便條</span><span class="hint">拖這裡可移動，右下角可調大小</span><button id="popOk">完成</button></div>
+      <div class="ph"><span class="num" id="popNum"></span><span class="ttl" title="拖曳這一列可移動，拉右下角可調大小">便條</span><button id="popOk">完成</button></div>
       <section class="psec" id="secNote">
         <div class="sh"><b>筆記</b><span class="hint">會匯出</span></div>
         <textarea id="popText" placeholder="寫下這裡的重點"></textarea>
@@ -785,7 +795,7 @@
     </div>
     <div id="hwPad" hidden>
       <div class="hwBox">
-        <div class="hint">在白色區域手寫，寫完按「辨識並填入」。手寫的圖會送給 AI 辨識成文字。</div>
+        <div class="hint">在下方手寫</div>
         <canvas id="hwCanvas"></canvas>
         <div class="pf"><button id="hwCancel">取消</button><button id="hwUndo">復原</button><button id="hwClear">清除</button><span id="hwStatus" class="hint"></span><button id="hwGo">辨識並填入</button></div>
       </div>
@@ -795,7 +805,7 @@
   <div id="split" title="左右拖曳調整寬度"></div>
   <div id="right">
     <div id="caps"></div>
-    <div id="capHead"><b>即時字幕</b><span class="hint">點一句標成重點</span><span id="capCount"></span></div>
+    <div id="capHead" title="點一句可標成重點"><b>即時字幕</b><span id="capCount"></span></div>
     <div id="interim"></div>
     <div id="diag" class="hint" style="padding:2px 12px"></div>
     <div id="ask">
@@ -1099,6 +1109,14 @@ $("pageIn").addEventListener("keydown", e => {
   else if (e.key === "Escape") { e.preventDefault(); closePageIn(false); }
 });
 $("pageIn").addEventListener("blur", () => closePageIn(true));
+
+// ---------- 把 PDF 拖進投影片區就能載入 ----------
+["dragover", "drop"].forEach(ev => $("left").addEventListener(ev, e => {
+  const f = e.dataTransfer && [...(e.dataTransfer.items || [])].find(i => i.kind === "file");
+  if (!f) return;
+  e.preventDefault();
+  if (ev === "drop") { const file = [...e.dataTransfer.files].find(x => /\.pdf$/i.test(x.name) || x.type === "application/pdf"); if (file) loadPdfFile(file); else setStatus("請拖曳 PDF 檔", "bad"); }
+}));
 $("prev").onclick = () => turn(-1);
 $("next").onclick = () => turn(1);
 window.addEventListener("resize", () => { if (pdf) showPage(page); });
@@ -1133,7 +1151,7 @@ function setTool(t, hint) {
   $("tPin").classList.toggle("on", tool === "pin");
   $("tPen").classList.toggle("on", tool === "pen");
   $("penOpts").hidden = tool !== "pen";
-  $("toolHint").textContent = hint || (tool === "pin" ? "在投影片上點一下要釘的位置" : tool === "pen" ? "直接在投影片上畫，畫完再按一次畫筆關閉" : tool === "erase" ? "在筆跡上劃過就會擦掉那一筆" : "");
+  $("toolHint").textContent = hint || (tool === "pin" ? "點投影片放便條" : tool === "pen" ? "再按一次「畫筆」結束" : tool === "erase" ? "劃過筆跡即可擦掉" : "");
   if (tool !== "pin") pendingPin = null;
 }
 $("tPin").onclick = () => { if (!pdf) return setStatus("請先載入投影片", "bad"); setTool(tool === "pin" ? "" : "pin"); };
@@ -1415,7 +1433,7 @@ $("popAsk").onclick = async () => {
     saveA();
     const a2 = annots[pk(page)];
     if (a2 && a2.pins[popIdx] === pin) drawPinAnswers(pin);
-    setStatus("AI 已回答" + (r.svg ? "，附了一張示意圖" : "") + "：在便條的「問 AI」區", "ok");
+    setStatus("AI 已回答" + (r.svg ? "（附圖）" : ""), "ok");
   } catch (e) {
     setStatus("問 AI 沒有成功：" + ((e && e.message) || e) + "。請確認網路後再按一次。", "bad");
   } finally {
@@ -2033,7 +2051,7 @@ async function translate(text, from, to, ctx) {
       if (out) { setEngine("AI"); ctx.used = "AI"; return out; }
     } catch (e) {
       if (ctx.aiOnly) throw e;
-      setStatus("AI 翻譯失敗，先改用一般翻譯（網路恢復後會自動補翻）：" + e.message, "bad");
+      setStatus("AI 翻譯失敗，暫用一般翻譯，恢復後自動補翻", "bad"); $("status").title = e.message;
     }
     if (ctx.aiOnly) throw new Error("AI 沒有回應");
   }
@@ -2053,7 +2071,7 @@ function drawLine(l, i) {
   d.className = "line" + (l.star ? " star" : "");
   d.title = "點一下標成重點";
   const meta = document.createElement("div"); meta.className = "meta";
-  meta.textContent = l.t + (l.page ? "　第 " + l.page + " 頁" : "") + (l.eng ? "　" + l.eng : "") + (l.why ? "（" + l.why + "）" : "") + (l.redo ? "　待補翻" : "") + (l.star ? "　★ 重點" : "");
+  meta.title = l.why || ""; meta.textContent = l.t + (l.page ? "　第 " + l.page + " 頁" : "") + (l.eng ? "　" + l.eng : "") + "" + (l.redo ? "　待補翻" : "") + (l.star ? "　★ 重點" : "");
   const en = document.createElement("div"); en.className = "en";
   // 講師講中文的段落沒有英文原句；如果 AI 校正過，就把原始辨識放在這裡方便對照
   en.textContent = l.en || ((l.src === "zh" && l.fixed && l.raw && l.raw !== l.zh) ? "原始辨識：" + l.raw : "");
@@ -2406,8 +2424,8 @@ async function courseWrite(full) {
 function courseShow() {
   const n = courseH ? courseH.name.replace(/\.classnote$/i, "") : "";
   const pend = !courseH && !$("cResume").hidden;
-  $("courseName").textContent = n || (pend ? $("courseName").textContent : "未存檔");
-  $("courseName").className = courseH ? (courseErr ? "bad" : "ok") : (pend ? "bad" : "");
+  $("courseName").textContent = n || (pend ? $("courseName").textContent : "未儲存");
+  $("courseName").className = courseH ? (courseErr ? "bad" : "ok") : (pend ? "warn" : "");
   document.title = (n ? n + " — " : "") + "上課小幫手";
   let t = "";
   if (!CN_OK) t = "這個瀏覽器不支援課程檔，請用電腦版 Chrome。";
@@ -2545,7 +2563,7 @@ setInterval(() => { if (courseH && courseDirty && !courseErr && Date.now() - cou
   } catch (e) {}
   if (CN_OK && name) {
     $("cResume").textContent = "接回「" + name.replace(/\.classnote$/i, "") + "」"; $("cResume").hidden = false;
-    $("courseName").textContent = name.replace(/\.classnote$/i, ""); $("courseName").className = "bad";
+    $("courseName").textContent = name.replace(/\.classnote$/i, "") + "・未接回"; $("courseName").className = "warn";
     $("courseName").title = "按一下接回，繼續自動儲存";
     document.title = name.replace(/\.classnote$/i, "") + "（未連上）— 上課小幫手";
     $("cInfo").textContent = "尚未接回";
@@ -2650,7 +2668,7 @@ function startRec() {
     }
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       listening = false; updateBtn();
-      setStatus("麥克風被擋住了：請點網址列左邊的圖示，把麥克風改成允許", "bad");
+      setStatus("麥克風被封鎖：請在網址列左側允許麥克風", "bad");
     } else if (e.error === "audio-capture") {
       setStatus("找不到麥克風，或麥克風被別的程式佔用", "bad");
     } else if (e.error === "network") {
