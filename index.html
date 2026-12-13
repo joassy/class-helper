@@ -420,6 +420,47 @@
   .fig:hover .figx, .fig:hover .figr, .fig.act .figr { opacity:1; }
   .fig.act { outline:2px solid #f5b041; outline-offset:2px; }
   #popAns .qput { font-size:12px; padding:2px 10px; margin:6px 6px 0 0; border-color:var(--accent); color:var(--accent); }
+  /* v58 便條圖釘：黃色便利貼，右下角摺角，中心對準釘的位置 */
+  .pin { width:24px; height:24px; border:0; border-radius:2px; color:#4a3400; font:700 12px/24px "Segoe UI", "Microsoft JhengHei", sans-serif;
+    background:linear-gradient(135deg, #ffe58a 0%, #ffd75e 60%, #f9c93f 100%);
+    clip-path:polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    box-shadow:none; filter:drop-shadow(0 2px 2px rgba(90,60,0,.35)); transform:translate(-50%,-50%) rotate(-3deg); transition:transform .15s, filter .15s; }
+  .pin::before { content:""; position:absolute; right:0; bottom:0; width:28%; height:28%; margin:0; border:0; background:linear-gradient(135deg, #c8941c 0 50%, transparent 50%); z-index:auto; }
+  .pin::after { display:none; }
+  .pin:hover { transform:translate(-50%,-50%) rotate(0deg) scale(1.1); }
+  .pin.sel { outline:none; background:linear-gradient(135deg, #fff0b3 0%, #ffdf70 60%, #fbcd45 100%); box-shadow:none; transform:translate(-50%,-50%) rotate(0deg) scale(1.22); filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 6px rgba(90,60,0,.5)); }
+  #left.popped .pin { width:32px; height:32px; font:700 15px/32px "Segoe UI", "Microsoft JhengHei", sans-serif; }
+  #pinPop .num { flex:0 0 22px; height:22px; border-radius:2px; background:#ffd75e; color:#4a3400; font:700 12px/22px "Segoe UI", sans-serif; clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%); }
+  #pinPop { padding:10px; }
+  #pinPop .ph { margin-bottom:8px; }
+  #pinPop .ph .ttl { font-weight:700; font-size:14px; }
+  #pinPop .ph .hint { font-size:12px; }
+  #pinPop .ph #popOk { margin-left:auto; }
+  #pinPop .psec { border:1px solid var(--line); border-radius:10px; padding:8px; background:#1a2030; }
+  #pinPop .psec + .psec { margin-top:8px; }
+  #pinPop .sh { display:flex; align-items:baseline; gap:8px; margin-bottom:6px; font-size:13px; }
+  #pinPop .sh .hint { font-size:11px; }
+  #secNote { border-color:#6b5a2a; }
+  #secNote .sh b { color:#ffd75e; }
+  #secAsk .sh b { color:var(--ok); }
+  #secAsk { border-color:#235a52; }
+  #pinPop .askrow { display:flex; gap:6px; align-items:flex-end; }
+  #pinPop #askText { flex:1; width:auto; min-width:0; height:auto; min-height:42px; max-height:30vh; resize:vertical; }
+  #pinPop .askrow #popAsk { flex:none; align-self:stretch; }
+  #popAns { margin:0 0 8px; max-height:40vh; }
+  #popFigs { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  #popFigs[hidden] { display:none; }
+  #popFigs .nfig { position:relative; }
+  #popFigs img { display:block; width:100%; max-width:560px; border-radius:6px; background:#fff; }
+  #popFigs .nfx { position:absolute; top:4px; right:4px; width:22px; height:22px; padding:0; border-radius:50%; background:rgba(20,25,35,.75); color:#fff; font:700 14px/18px sans-serif; }
+  #popAns .qacts { display:flex; gap:6px; flex-wrap:wrap; }
+  #popAns .qput { margin:6px 0 0; }
+  #pinPop #popText { width:100%; min-width:300px; }
+  #pinPop { width:360px; min-width:0; }
+  #popFigs { flex-direction:row; flex-wrap:wrap; }
+  #popFigs .nfig { flex:0 0 auto; }
+  #popFigs img { width:auto; max-width:100%; height:110px; object-fit:contain; cursor:zoom-in; }
+  #popAns img { max-height:190px; width:auto; max-width:100%; object-fit:contain; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -438,7 +479,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 57</span>
+      <span id="ver">版本 58</span>
     </div>
   </span>
 </div>
@@ -558,10 +599,18 @@
     </div>
     <div id="hwToast" hidden>手寫辨識中…</div>
     <div id="pinPop" hidden>
-      <div class="ph"><span class="num" id="popNum"></span><span class="hint">便條（可拖曳圖釘移動位置）</span></div>
-      <textarea id="popText" placeholder="便條內容，或寫下想問 AI 的問題"></textarea>
-      <div id="popAns" hidden></div>
-      <div class="pf"><button id="popDel">刪除</button><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popAsk" title="把便條上寫的問題交給 AI 回答，答案會接在便條下面。便條空白時，AI 會說明這一頁的重點。">問 AI</button><button id="popOk">完成</button></div>
+      <div class="ph"><span class="num" id="popNum"></span><span class="ttl">便條</span><span class="hint">拖曳圖釘可移動</span><button id="popOk">完成</button></div>
+      <section class="psec" id="secNote">
+        <div class="sh"><b>筆記</b><span class="hint">會匯出</span></div>
+        <textarea id="popText" placeholder="寫下這裡的重點"></textarea>
+        <div id="popFigs" hidden></div>
+        <div class="pf"><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popDel" title="刪除整張便條，包括筆記和 AI 問答">刪除便條</button></div>
+      </section>
+      <section class="psec" id="secAsk">
+        <div class="sh"><b>問 AI</b><span class="hint">不會匯出</span></div>
+        <div id="popAns" hidden></div>
+        <div class="askrow"><textarea id="askText" rows="2" placeholder="想問什麼？空白直接按，AI 會說明這一頁的重點"></textarea><button id="popAsk" title="按 Enter 也可以送出；Shift＋Enter 換行">問 AI</button></div>
+      </section>
     </div>
     <div id="hwPad" hidden>
       <div class="hwBox">
@@ -950,7 +999,8 @@ function openPop(i) {
   const marks = $("pinLayer").querySelectorAll(".pin"), m = marks[i]; if (!m) return;
   closePop(); popIdx = i; m.classList.add("sel");
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
-  drawPinAnswers(a.pins[i]);
+  drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]);
+  if (!pinAsking) $("askText").value = "";
   const pop = $("pinPop"); pop.hidden = false;
   const r = m.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let x = r.right + 8, y = r.top - 10;
@@ -971,7 +1021,7 @@ $("popOk").onclick = closePop;
 
 // ---------- 便條「問 AI」：用最強的模型回答便條上的問題，需要時附一張示意圖 ----------
 const PIN_AI_MODEL = "claude-opus-5-5";   // 便條問答用最聰明的模型；回答比較慢（約半分鐘），但比較準
-const SYS_PINAI = "你是消防與災害應變無線通訊課程的資深助教，熟悉 MANET、無線電、HF／VHF／UHF、衛星通訊、ATAK、PACE 通信備援規劃與事件指揮系統。學員在投影片上貼了一張便條，便條內容就是學員的問題。\n回答原則：\n1. 精準優先：先用一兩句話直接回答問題本身，再補充最多 5 點，每點一行，用「・」開頭。全部文字不超過 250 字。\n2. 有根據：講師字幕裡有講到的，以講師說的為準。講師沒講、是你自己的專業知識，那一點開頭寫「（補充）」。不確定的事直接說不確定，絕對不要編造數字、規格、型號或法規名稱。\n3. 用台灣繁體中文，專有名詞用名詞表的說法，第一次出現時可寫成「中文（英文）」。\n4. 不要用 Markdown 標題、粗體或表格。\n畫圖：如果一張圖能讓答案更清楚（例如網路拓撲、訊號路徑、中繼與閘道的位置、通信分層、PACE 切換順序、流程），就在文字回答後面附一張示意圖，用 ```svg 開頭、``` 結尾的程式碼區塊，內容是一個完整的 SVG。SVG 規格：viewBox=\"0 0 640 360\"，白色背景（第一個元素畫一個填滿的白色矩形），文字用 font-family=\"Microsoft JhengHei, PingFang TC, sans-serif\"、大小 14 到 18，標籤用繁體中文，線條清楚、元素不要重疊、文字不要超出邊界，不要用外部圖片、字型或腳本。圖要準確反映你的文字回答，不要畫和答案無關的裝飾。不需要圖時就不要附。";
+const SYS_PINAI = "你是消防與災害應變無線通訊課程的資深助教，熟悉 MANET、無線電、HF／VHF／UHF、衛星通訊、ATAK、PACE 通信備援規劃與事件指揮系統。學員在投影片上貼了一張便條，在便條的「問 AI」欄位問了問題；便條上的筆記只是參考。\n回答原則：\n1. 精準優先：先用一兩句話直接回答問題本身，再補充最多 5 點，每點一行，用「・」開頭。全部文字不超過 250 字。\n2. 有根據：講師字幕裡有講到的，以講師說的為準。講師沒講、是你自己的專業知識，那一點開頭寫「（補充）」。不確定的事直接說不確定，絕對不要編造數字、規格、型號或法規名稱。\n3. 用台灣繁體中文，專有名詞用名詞表的說法，第一次出現時可寫成「中文（英文）」。\n4. 不要用 Markdown 標題、粗體或表格。\n畫圖：如果一張圖能讓答案更清楚（例如網路拓撲、訊號路徑、中繼與閘道的位置、通信分層、PACE 切換順序、流程），就在文字回答後面附一張示意圖，用 ```svg 開頭、``` 結尾的程式碼區塊，內容是一個完整的 SVG。SVG 規格：viewBox=\"0 0 640 360\"，白色背景（第一個元素畫一個填滿的白色矩形），文字用 font-family=\"Microsoft JhengHei, PingFang TC, sans-serif\"、大小 14 到 18，標籤用繁體中文，線條清楚、元素不要重疊、文字不要超出邊界，不要用外部圖片、字型或腳本。圖要準確反映你的文字回答，不要畫和答案無關的裝飾。不需要圖時就不要附。";
 let pinAsking = false;
 async function askPinAI(system, user) {
   const tries = [[PIN_AI_MODEL, { maxTokens: 12000, effort: "medium" }], [HW_MODEL, { maxTokens: 12000, effort: "medium" }], [null, { maxTokens: 8000 }]];
@@ -1009,21 +1059,53 @@ function drawPinAnswers(pin) {
       im.onclick = () => { const w = (doc.defaultView || window).open(""); if (w) { w.document.title = "AI 示意圖"; const i2 = w.document.createElement("img"); i2.src = im.src; i2.style.cssText = "max-width:100%;background:#fff"; w.document.body.style.margin = "0"; w.document.body.append(i2); } };
       d.append(im);
     }
-    if (x.svg) { const put = doc.createElement("button"); put.className = "qput"; put.textContent = "把圖貼到投影片上"; put.onclick = () => putFigOnSlide(x.svg); d.append(put); }
+    if (x.svg) {
+      const row = doc.createElement("div"); row.className = "qacts";
+      const toNote = doc.createElement("button"); toNote.className = "qput"; toNote.textContent = "放進筆記";
+      toNote.onclick = () => { (pin.figs = pin.figs || []); if (!pin.figs.includes(x.svg)) pin.figs.push(x.svg); saveA(); drawNoteFigs(pin); setStatus("圖已放進筆記，匯出時會一起出現", "ok"); };
+      const toSlide = doc.createElement("button"); toSlide.className = "qput"; toSlide.textContent = "貼到投影片上";
+      toSlide.onclick = () => putFigOnSlide(x.svg);
+      row.append(toNote, toSlide); d.append(row);
+    }
     const del = doc.createElement("button"); del.className = "qdel"; del.textContent = "刪除這則回答";
     del.onclick = () => { pin.qa.splice(k, 1); saveA(); drawPinAnswers(pin); };
     d.append(del);
     box.append(d);
   });
   if (qa.length) box.scrollTop = box.scrollHeight;
+  fitPop();
 }
+// 便條內容變長時，把便條拉回畫面內
+function fitPop() {
+  const pop = $("pinPop"); if (pop.hidden) return;
+  const win = pop.ownerDocument.defaultView || window, r = pop.getBoundingClientRect();
+  if (r.bottom > win.innerHeight - 8) pop.style.top = Math.max(8, win.innerHeight - 8 - r.height) + "px";
+}
+function drawNoteFigs(pin) {
+  const box = $("popFigs"); if (!box) return;
+  const doc = box.ownerDocument; box.textContent = "";
+  const figs = (pin && pin.figs) || [];
+  box.hidden = !figs.length;
+  figs.forEach((svg, k) => {
+    const d = doc.createElement("div"); d.className = "nfig";
+    const im = doc.createElement("img"); im.src = svgSrc(svg); im.alt = "筆記裡的示意圖"; im.title = "點一下在新視窗放大"; d.append(im);
+    im.onclick = () => { const w = (doc.defaultView || window).open(""); if (w) { w.document.title = "示意圖"; const i2 = w.document.createElement("img"); i2.src = im.src; i2.style.cssText = "max-width:100%;background:#fff"; w.document.body.style.margin = "0"; w.document.body.append(i2); } };
+    const x = doc.createElement("button"); x.className = "nfx"; x.textContent = "×"; x.title = "從筆記拿掉這張圖";
+    x.onclick = () => { pin.figs.splice(k, 1); saveA(); drawNoteFigs(pin); };
+    d.append(x); box.append(d);
+  });
+  fitPop();
+}
+$("askText").addEventListener("keydown", e => {
+  if (e.key === "Escape") return closePop();
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); $("popAsk").click(); }
+});
 $("popAsk").onclick = async () => {
   if (pinAsking) return;
   if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「更多」→「AI 翻譯和名詞表」", "bad");
   const k = pk(page), a = annots[k], pin = a && a.pins[popIdx];
   if (!pin) return;
-  let q = ($("popText").value || "").trim();
-  if (!q) { q = "這一頁在講什麼？請用簡單的中文說明重點。"; pin.text = q; $("popText").value = q; saveA(); }
+  const q = ($("askText").value || "").trim() || "這一頁在講什麼？請用簡單的中文說明重點。";
   // 講師在這一頁講的話（最多 20 段）；這一頁講得少，就補最近講的話
   const here = log.filter(l => l.doc === curDoc && l.page === page);
   const lines = (here.length >= 5 ? here : log).slice(-20);
@@ -1032,6 +1114,7 @@ $("popAsk").onclick = async () => {
   const user = buildCtx({ slide: pageText[page] || "" })
     + (pin.en ? "這張便條是從這句字幕釘上來的：" + pin.en + "\n\n" : "")
     + "講師在這一頁講的話（語音辨識，可能有錯字）：\n" + (cap || "（還沒有字幕）") + "\n\n"
+    + ((pin.text || "").trim() ? "學員在這張便條上的筆記（參考用）：\n" + pin.text.trim() + "\n\n" : "")
     + (prev ? prev + "\n\n" : "")
     + "學員這次的問題：\n" + q;
   pinAsking = true; $("popAsk").disabled = true; $("popAsk").textContent = "AI 思考中…";
@@ -1040,10 +1123,11 @@ $("popAsk").onclick = async () => {
     const r = splitAnswer(await askPinAI(SYS_PINAI, user));
     if (!r.a && !r.svg) throw new Error("AI 沒有回答內容");
     (pin.qa = pin.qa || []).push({ q: q, a: r.a, svg: r.svg, t: Date.now() });
+    if ($("askText").value.trim() === q) $("askText").value = "";
     saveA();
     const a2 = annots[pk(page)];
     if (a2 && a2.pins[popIdx] === pin) drawPinAnswers(pin);
-    setStatus("AI 已回答" + (r.svg ? "，附了一張示意圖" : "") + "：在便條下面", "ok");
+    setStatus("AI 已回答" + (r.svg ? "，附了一張示意圖" : "") + "：在便條的「問 AI」區", "ok");
   } catch (e) {
     setStatus("問 AI 沒有成功：" + ((e && e.message) || e) + "。請確認網路後再按一次。", "bad");
   } finally {
@@ -2148,13 +2232,14 @@ async function pageImage(n, a) {
       } catch (e) {}
     }
     (a.pins || []).forEach((pin, i) => {
-      const x = pin.x * c.width, y = pin.y * c.height, cy = y - 27, r = 16;
-      ctx.beginPath(); ctx.moveTo(x - 8, cy + 12); ctx.lineTo(x, y); ctx.lineTo(x + 8, cy + 12); ctx.closePath(); ctx.fillStyle = "#fff"; ctx.fill();
-      ctx.beginPath(); ctx.arc(x, cy, r + 2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(x - 5, cy + 12); ctx.lineTo(x, y - 3); ctx.lineTo(x + 5, cy + 12); ctx.closePath(); ctx.fillStyle = "#1f2a3d"; ctx.fill();
-      ctx.beginPath(); ctx.arc(x, cy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f5b041"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(i + 1), x, cy + 1);
+      const x = pin.x * c.width, y = pin.y * c.height, s = 32, f = 9;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.05);
+      ctx.shadowColor = "rgba(90,60,0,.35)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.beginPath(); ctx.moveTo(-s/2, -s/2); ctx.lineTo(s/2, -s/2); ctx.lineTo(s/2, s/2 - f); ctx.lineTo(s/2 - f, s/2); ctx.lineTo(-s/2, s/2); ctx.closePath();
+      ctx.fillStyle = "#ffd75e"; ctx.fill(); ctx.shadowColor = "transparent";
+      ctx.beginPath(); ctx.moveTo(s/2, s/2 - f); ctx.lineTo(s/2 - f, s/2 - f); ctx.lineTo(s/2 - f, s/2); ctx.closePath(); ctx.fillStyle = "#e0ad2e"; ctx.fill();
+      ctx.fillStyle = "#4a3400"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), -1, 0); ctx.restore();
     });
   }
   return c.toDataURL("image/jpeg", 0.82);
@@ -2194,7 +2279,7 @@ $("export").onclick = async () => {
     ".pg .photo{margin:10px 0;break-inside:avoid}.pg .photo img{width:auto;max-width:100%;max-height:560px;display:block}" +
     ".note{white-space:pre-wrap;background:#f3f6fa;border-radius:6px;padding:8px 10px;margin:6px 0}" +
     ".lbl{font-size:12px;color:#667;margin-top:8px}.star{background:#fff3c4;border-left:4px solid #e0a800;border-radius:4px;padding:6px 10px;margin:6px 0}" +
-    ".pinrow{display:flex;gap:8px;margin:5px 0;align-items:flex-start}.pn{flex:0 0 22px;height:22px;border-radius:50%;background:#1f2a3d;color:#f5b041;font:bold 12px/22px sans-serif;text-align:center;margin-top:2px}" +
+    ".pinrow{display:flex;gap:8px;margin:5px 0;align-items:flex-start}.pn{flex:0 0 22px;height:22px;border-radius:3px;background:#ffd75e;color:#4a3400;font:bold 12px/22px sans-serif;text-align:center;margin-top:2px}" +
     ".qa{margin:6px 0 0;padding:6px 8px;border-left:3px solid #2aa893;background:#f2faf8}.aisvg{max-width:520px;width:100%;margin-top:6px;border:1px solid #ccd}.pt{white-space:pre-wrap}.zh{font-size:16px}.en{font-size:13px;color:#667}.row{padding:5px 10px;margin:3px 0;border-left:4px solid transparent;break-inside:avoid}" +
     ".row.star{margin:6px 0}.t{font-size:11px;color:#99a}@media print{body{margin:0}}" +
     "</style></head><body>";
@@ -2208,7 +2293,7 @@ $("export").onclick = async () => {
     if (sec.img) h += "<img src='" + sec.img + "' alt='投影片第 " + sec.page + " 頁'>";
     if (a.pins && a.pins.length) {
       h += "<div class='lbl'>投影片上的便條</div>";
-      a.pins.forEach((p, i) => { h += "<div class='pinrow'><div class='pn'>" + (i + 1) + "</div><div><div class='pt'>" + esc(p.text) + "</div>" + (p.en ? "<div class='en'>" + esc(p.en) + "</div>" : "") + (p.qa || []).map(x => "<div class='qa'><div class='en'>問：" + esc(x.q) + "</div><div class='pt'>AI：" + esc(x.a) + "</div>" + (x.svg ? "<img class='aisvg' src='" + svgSrc(x.svg) + "' alt='AI 示意圖'>" : "") + "</div>").join("") + "</div></div>"; });
+      a.pins.forEach((p, i) => { h += "<div class='pinrow'><div class='pn'>" + (i + 1) + "</div><div><div class='pt'>" + esc(p.text) + "</div>" + (p.en ? "<div class='en'>" + esc(p.en) + "</div>" : "") + (p.figs || []).map(svg => "<img class='aisvg' src='" + svgSrc(svg) + "' alt='示意圖'>").join("") + "</div></div>"; });
     }
     const phs = photos.filter(ph => ph.k === sec.key);
     if (phs.length) {
