@@ -782,6 +782,8 @@
     #slideHead #tools > button { font-size:0; padding:6px 8px; }
     #slideHead #tools > button::before { width:16px; height:16px; margin-right:0; }
   }
+  /* v73 沒有頁面建議時不佔空間 */
+  #hits:empty { display:none; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -803,7 +805,7 @@
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 72</span>
+      <span id="ver">版本 73</span>
     </div>
   </span>
 </div>
@@ -1375,9 +1377,19 @@ function paintInk() {
 // AI 畫的示意圖貼到投影片上：可拖曳移動、拉右下角縮放、按 × 拿掉
 function figEl(a, f, j) {
   const d = document.createElement("div"); d.className = "fig";
-  const place = () => { d.style.left = f.x * 100 + "%"; d.style.top = f.y * 100 + "%"; d.style.width = f.w * 100 + "%"; };
-  place();
+  // 圖一律留在投影片範圍內，不會超出去被切掉
+  let asp = 360 / 640;
+  const fit = () => {
+    const r = $("slide").getBoundingClientRect(); if (!r.width || !r.height) return;
+    const k = asp * r.width / r.height;               // 圖高佔投影片高的比例 = w × k
+    f.w = Math.min(f.w, 1, 0.98 / k);
+    f.x = Math.min(Math.max(0, f.x), 1 - f.w);
+    f.y = Math.min(Math.max(0, f.y), Math.max(0, 1 - f.w * k));
+  };
+  const place = () => { fit(); d.style.left = f.x * 100 + "%"; d.style.top = f.y * 100 + "%"; d.style.width = f.w * 100 + "%"; };
   const im = document.createElement("img"); im.src = svgSrc(f.svg); im.alt = "AI 示意圖"; im.draggable = false; d.append(im);
+  im.onload = () => { if (im.naturalWidth) asp = im.naturalHeight / im.naturalWidth; place(); };
+  place();
   const x = document.createElement("button"); x.className = "figx"; x.textContent = "×"; x.title = "從投影片拿掉這張圖（便條裡的回答還在）";
   x.onclick = e => { e.stopPropagation(); a.figs.splice(j, 1); saveA(); redrawAnnots(); };
   const h = document.createElement("div"); h.className = "figr"; h.title = "拖曳調整大小";
