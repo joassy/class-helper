@@ -612,7 +612,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 64</span>
+      <span id="ver">版本 65</span>
     </div>
   </span>
 </div>
@@ -655,7 +655,7 @@
   <button id="bkRestore">從備份還原</button>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
   <span id="bkInfo" class="hint"></span>
-  <div class="cfgrow hint">選好資料夾後，有新內容時每 10 分鐘自動存一次，按停止、匯出時也會存。每天一個檔，另外保留上一份。<br>每次重新打開網頁，要按一下「備份」再按「允許」，才會繼續自動存（這是 Chrome 的規定）。備份檔裡有筆記和照片，請不要轉傳。</div>
+  <div class="cfgrow hint">選好資料夾後，有新內容時每 10 分鐘自動存一次，按停止、匯出時也會存。每天一個檔，另外保留上一份。投影片 PDF 也會複製一份到這個資料夾（同一個檔只複製一次），還原時會自動載入。<br>每次重新打開網頁，要按一下「備份」再按「允許」，才會繼續自動存（這是 Chrome 的規定）。備份檔裡有筆記和照片，請不要轉傳。</div>
 </div>
 
 <div id="main">
@@ -965,9 +965,10 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-$("file").addEventListener("change", async e => {
-  const f = e.target.files[0];
-  if (!f) return;
+$("file").addEventListener("change", e => loadPdfFile(e.target.files[0]));
+let curFile = null;   // 目前載入的 PDF 檔，備份時會複製一份到備份資料夾
+async function loadPdfFile(f) {
+  if (!f) return false;
   if (!window.pdfjsLib) { setStatus("PDF 元件載入失敗，請檢查網路", "bad"); return; }
   try {
     setStatus("讀取投影片中…");
@@ -986,11 +987,14 @@ $("file").addEventListener("change", async e => {
     await loadUnits();
     $("empty").hidden = true; $("slideBox").hidden = false;
     await showPage(1);
+    curFile = f; $("fileName").textContent = f.name; $("fileName").title = f.name; bkDirty = true;
     setStatus("投影片已載入，共 " + pdf.numPages + " 頁", "ok");
+    return true;
   } catch (err) {
     setStatus("PDF 讀取失敗：" + err.message, "bad");
+    return false;
   }
-});
+}
 
 async function showPage(n) {
   if (!pdf) return;
@@ -2172,11 +2176,17 @@ function bkShow() {
 }
 function bkBlob() {
   // 照片一張一張接起來，不組成一個超大的字串，存檔時畫面才不會卡
-  const head = JSON.stringify({ app: "class-helper", fmt: 1, ver: $("ver").textContent, t: Date.now(), notes: notes, log: log, annots: annots });
+  const head = JSON.stringify({ app: "class-helper", fmt: 1, ver: $("ver").textContent, t: Date.now(), doc: curFile ? curFile.name : (curDoc || ""), notes: notes, log: log, annots: annots });
   const parts = [head.slice(0, -1), ',"photos":['];
   photos.forEach((ph, i) => { if (i) parts.push(","); parts.push(JSON.stringify(ph)); });
   parts.push("]}");
   return new Blob(parts, { type: "application/json" });
+}
+// 投影片 PDF 只在備份資料夾裡還沒有同名、同大小的檔案時才複製一次（PDF 很大，不放進每次的備份檔裡）
+async function bkCopyPdf() {
+  if (!curFile || !/\.pdf$/i.test(curFile.name)) return;
+  try { const old = await (await bkDir.getFileHandle(curFile.name)).getFile(); if (old.size === curFile.size) return; } catch (e) {}
+  await bkWrite(curFile.name, curFile);
 }
 async function bkWrite(name, blob) {
   const fh = await bkDir.getFileHandle(name, { create: true });
@@ -2198,6 +2208,7 @@ async function doBackup(why) {
       // 先把目前那一份另存成「上一份」，再寫新的
       try { const old = await (await bkDir.getFileHandle(name)).getFile(); if (old.size > 2) await bkWrite("上課備份-" + ymd(d) + "-上一份.json", old); } catch (e) {}
       await bkWrite(name, blob);
+      await bkCopyPdf();
       bkDirty = false;
     }
     bkLast = Date.now(); bkErr = "";
@@ -2260,8 +2271,15 @@ $("bkFile").addEventListener("change", async e => {
   redrawAll(); drawPhotos(); updateRedo();
   if (pdf) { redrawAnnots(); $("note").value = notes[pk(page)] || ""; }
   bkDirty = true;
-  setStatus("已還原：" + log.length + " 段字幕、" + photos.length + " 張照片", "ok");
+  let pdfMsg = "";
+  if (typeof o.doc === "string" && /\.pdf$/i.test(o.doc) && !(curFile && curFile.name === o.doc)) {
+    let got = false;
+    if (bkDir && bkGranted) { try { const pf = await (await bkDir.getFileHandle(o.doc)).getFile(); got = await loadPdfFile(pf); } catch (err) {} }
+    pdfMsg = got ? "，投影片也從備份資料夾載入了" : "。請再按「載入 PDF」選「" + o.doc + "」";
+  }
+  setStatus("已還原：" + log.length + " 段字幕、" + photos.length + " 張照片" + pdfMsg, got_ok(pdfMsg));
 });
+function got_ok(m) { return /請再按/.test(m) ? "bad" : "ok"; }
 // 每分鐘看一次：有新內容，而且距離上次備份滿 10 分鐘，就存
 setInterval(() => { if (bkDirty && Date.now() - bkLast >= 10 * 60000) doBackup("auto"); else bkShow(); }, 60000);
 (async () => {
