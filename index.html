@@ -784,6 +784,12 @@
   }
   /* v73 沒有頁面建議時不佔空間 */
   #hits:empty { display:none; }
+  /* v74 字幕配色（Gemini 建議，適合久看）：中文暖砂米／深焙暖棕為主讀，英文灰藍為對照；中文字大一號 */
+  :root { --zh:#E6D5B8; --en:#9AA8BC; --zhStar:#F0DFC2; }
+  html.light { --zh:#3E3229; --en:#4A5568; --zhStar:#2B2118; }
+  .line .en, .line:last-child .en, html.light .line .en, html.light .line:last-child .en { color:var(--en); font-size:15px; line-height:1.5; font-weight:400; }
+  .line .zh, .line:last-child .zh, html.light .line .zh, html.light .line:last-child .zh { color:var(--zh); font-size:17px; line-height:1.7; font-weight:500; margin-top:6px; }
+  .line.star .zh, html.light .line.star .zh, .line.star:last-child .zh, html.light .line.star:last-child .zh { color:var(--zhStar); font-size:17px; line-height:1.7; font-weight:500; margin-top:6px; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -805,7 +811,7 @@
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 73</span>
+      <span id="ver">版本 74</span>
     </div>
   </span>
 </div>
