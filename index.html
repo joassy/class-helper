@@ -723,6 +723,49 @@
   #ptrType { display:none !important; }
   /* 開著選單或便條時不顯示通知，免得擋住 */
   body:has(#moreMenu:not([hidden])) #status, body:has(#courseCfg:not([hidden])) #status { opacity:0 !important; pointer-events:none; }
+  /* ===== v71 間距規範：4／8／12／16px（外距 8、內距 12、閱讀區 16、元素間距 8、緊湊工具列 4） ===== */
+  :root { --s1:4px; --s2:8px; --s3:12px; --s4:16px; }
+  #bar { padding:var(--s2) var(--s3); gap:var(--s2) var(--s3); }
+  #bar .grp { gap:var(--s2); }
+  #bar .grp + .grp { padding-left:var(--s3); }
+  #bar > .grp button, #bar .fb { padding:6px var(--s2); }
+  #bar .grp.main #listen { padding:var(--s2) var(--s4) var(--s2) var(--s3); }
+  #slideHead #tools { gap:var(--s1); }
+  #slideHead { padding:var(--s2) var(--s3); margin:0 0 var(--s2); gap:var(--s2) var(--s3); }
+  #slideHead #nav { padding:0 var(--s3) 0 0; gap:var(--s1); }
+  #tools { padding:var(--s1); gap:var(--s1); }
+  #tools button { padding:var(--s1) var(--s2); }
+  #slideWrap { padding:0 var(--s3); }
+  #photos { padding:var(--s1) var(--s3); gap:var(--s2); }
+  #noteRow { margin:var(--s2) var(--s3) var(--s3); gap:var(--s2); }
+  #note { padding:var(--s2) var(--s3); }
+  #capHead { padding:var(--s3) var(--s4) var(--s2); gap:var(--s2); }
+  #caps { padding:var(--s2) var(--s3) var(--s4); }
+  #caps .line { padding:var(--s2) var(--s3); margin:0 0 var(--s2); }
+  #interim { padding:var(--s2) var(--s4); }
+  #ask { padding:var(--s2) var(--s3); }
+  #moreMenu { padding:var(--s2); gap:var(--s1); }
+  #bar #moreMenu button, #bar #moreMenu label { padding:var(--s2) var(--s3); }
+  #moreMenu .engRow { padding:var(--s1) var(--s3) var(--s2); }
+  #moreMenu .sep, #courseCfg .msep { margin:var(--s1) var(--s1); }
+  #courseCfg { padding:var(--s2); gap:var(--s1); }
+  #courseCfg button { padding:var(--s2) var(--s3); margin:0; }
+  #courseCfg #cResume { margin-bottom:var(--s1); }
+  #cInfo { padding:var(--s1) var(--s3); }
+  #pinPop { padding:var(--s3); }
+  #pinPop .ph { margin-bottom:var(--s2); gap:var(--s2); }
+  #pinPop .psec { padding:var(--s3); }
+  #pinPop .psec + .psec { margin-top:var(--s2); }
+  #pinPop .sh { margin-bottom:var(--s2); }
+  #pinPop .pf, #pinPop .askrow { gap:var(--s2); }
+  #popAns { gap:var(--s2); margin-bottom:var(--s2); }
+  #popAns .qa { padding:var(--s2) var(--s3); }
+  #selBar { padding:var(--s1); gap:var(--s1); }
+  #hwPad .hwBox { padding:var(--s3); }
+  #hwPad .pf { gap:var(--s2); margin-top:var(--s2); }
+  #cfg, #camCfg { padding:var(--s4) !important; gap:var(--s2) var(--s3) !important; }
+  #status, #status.bad, #status.ok { padding:var(--s2) var(--s3) !important; }
+  #empty { padding:var(--s4) var(--s4); }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -744,7 +787,7 @@
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 70</span>
+      <span id="ver">版本 71</span>
     </div>
   </span>
 </div>
