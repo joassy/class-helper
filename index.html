@@ -607,12 +607,18 @@
   #courseName.ok { color:var(--text); }
   #courseName.ok::before { content:"● "; color:var(--ok); font-size:9px; vertical-align:2px; }
   #courseName.bad { color:var(--bad); }
-  #courseCfg { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; padding:12px 16px; background:#202737; border-bottom:1px solid #0d1118; font-size:14px; }
-  html.light #courseCfg { background:#f7f9fb; border-bottom-color:#d5dbe4; }
-  #courseCfg #cSaveAs, #courseCfg #cResume { background:#fff; border-color:#fff; color:var(--ink); }
-  html.light #courseCfg #cSaveAs, html.light #courseCfg #cResume { background:#172033; border-color:#172033; color:#fff; }
-  #courseCfg .cfgrow { flex-basis:100%; font-size:12.5px; line-height:1.6; }
-  #courseCfg #bkBtn { margin-top:6px; font-size:12px; color:var(--dim); border-color:var(--line); }
+  #courseCfg { position:fixed; z-index:60; min-width:210px; padding:6px; display:flex; flex-direction:column; gap:1px; background:#232a3b; border:1px solid #47516a; border-radius:12px; box-shadow:0 18px 40px rgba(4,6,12,.65); font-size:14px; }
+  #courseCfg[hidden] { display:none; }
+  #courseCfg button { display:flex; align-items:center; justify-content:space-between; gap:24px; text-align:left; padding:7px 12px; border-radius:8px; }
+  #courseCfg kbd { font:12px "Segoe UI", sans-serif; color:var(--dim); }
+  #courseCfg #cResume { background:var(--ok); color:#0f1a1c; font-weight:600; margin-bottom:4px; }
+  #courseCfg .msep { height:1px; background:#353e54; margin:5px 4px; }
+  #cInfo { font-size:12px; color:var(--dim); padding:2px 12px 4px; }
+  html.light #courseCfg { background:#fff; border-color:#d5dbe4; box-shadow:0 14px 34px rgba(20,30,50,.16); }
+  html.light #courseCfg .msep { background:#e3e7ee; }
+  html.light #courseCfg #cResume { color:#fff; }
+  /* v68 舊的資料夾自動備份已改由課程檔取代，介面上不再顯示 */
+  #bkStat, #bkCfg { display:none !important; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -622,8 +628,8 @@
 <div id="bar" role="toolbar" aria-label="主要工具列">
   <span class="grp main"><button id="listen">開始聽</button><button id="langBtn" title="講師換語言時按一下。中文會直接顯示成字幕，不翻譯。">聽：英文</button><span id="meterBox" title="麥克風收到的音量">🎚 <span id="meter"><span id="meterFill"></span></span></span></span>
   <span class="grp"><label id="fileBtn" title="選擇這堂課的投影片 PDF"><input type="file" id="file" accept="application/pdf"><span class="fb">載入 PDF</span><span id="fileName"></span></label></span>
-  <span class="grp"><button id="courseBtn" title="課程檔：像 Word 一樣，每門課一個檔案，開啟、另存新檔、自動儲存">檔案</button><span id="courseName" title="目前的課程檔">未存檔</span></span>
-  <span class="grp"><button id="export">匯出筆記</button><button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button><span id="bkStat"></span></span>
+  <span class="grp"><button id="courseBtn" title="一門課一個檔，含投影片和所有筆記，自動儲存" aria-haspopup="true">檔案</button><span id="courseName" title="目前的課程檔">未存檔</span></span>
+  <span class="grp"><button id="bkBtn" hidden></button><button id="export">匯出筆記</button><button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button><span id="bkStat"></span></span>
   <span class="grp"><button id="redoBtn" hidden title="斷網或 AI 失敗時沒翻好的句子，按一下重新翻譯"></button><span id="engine"></span></span>
   <span class="grp"><button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片。請先匯出筆記。">清除紀錄</button></span>
   <span class="grp end">
@@ -632,7 +638,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 67</span>
+      <span id="ver">版本 68</span>
     </div>
   </span>
 </div>
@@ -669,14 +675,14 @@
   </div>
 </div>
 
-<div id="courseCfg" hidden>
-  <button id="cNew">新課程</button>
-  <button id="cOpen">開啟課程檔…</button>
-  <button id="cSaveAs">另存新檔…</button>
-  <button id="cSave">立即儲存（Ctrl+S）</button>
+<div id="courseCfg" hidden role="menu">
   <button id="cResume" hidden></button>
-  <span id="cInfo" class="hint"></span>
-  <div class="cfgrow hint">一門課一個「課程檔」（.classnote）：裡面有投影片 PDF、字幕、每頁筆記、便條、AI 問答、筆跡和照片。第一次按「另存新檔」取名字、選要存在哪裡，之後有新內容會每分鐘自動存回同一個檔。下次按「開啟課程檔」選它，全部（含投影片）都會回來。上完課把這個檔複製到隨身碟或雲端硬碟就是完整備份。<br>建議存在筆電本機的資料夾（例如「文件」），不要直接存在雲端硬碟資料夾：檔案有投影片所以比較大，存在雲端會一直重新上傳。課程檔裡有教材，請不要轉傳。<br><button id="bkBtn" title="舊的資料夾自動備份功能">另外：資料夾自動備份（舊功能）</button></div>
+  <button id="cNew" role="menuitem">新課程</button>
+  <button id="cOpen" role="menuitem">開啟…<kbd>Ctrl+O</kbd></button>
+  <button id="cSave" role="menuitem">儲存<kbd>Ctrl+S</kbd></button>
+  <button id="cSaveAs" role="menuitem">另存新檔…</button>
+  <div class="msep"></div>
+  <span id="cInfo"></span>
 </div>
 <div id="bkCfg" hidden>
   <button id="bkPick">選擇備份資料夾</button>
@@ -2405,10 +2411,10 @@ function courseShow() {
   document.title = (n ? n + " — " : "") + "上課小幫手";
   let t = "";
   if (!CN_OK) t = "這個瀏覽器不支援課程檔，請用電腦版 Chrome。";
-  else if (!courseH && !$("cResume").hidden) t = "上次用的課程檔還沒接上：按「接回」選同一個檔。";
-  else if (!courseH) t = "還沒有課程檔：按「另存新檔」取名字並選存放位置，之後就會自動儲存。";
-  else if (courseErr) t = "課程檔「" + courseH.name + "」沒存成功：" + courseErr;
-  else t = "課程檔：" + courseH.name + (courseLast ? "｜上次儲存 " + hm(new Date(courseLast)) : "") + (courseDirty ? "｜有新內容，1 分鐘內會自動存" : "");
+  else if (!courseH && !$("cResume").hidden) t = "尚未接回上次的課程檔";
+  else if (!courseH) t = "尚未存檔";
+  else if (courseErr) t = "存檔失敗：" + courseErr;
+  else t = (courseLast ? "已存 " + hm(new Date(courseLast)) : "已連上") + (courseDirty ? "｜待存" : "");
   $("cInfo").textContent = t;
   $("cSave").disabled = !courseH;
   $("courseName").title = t;
@@ -2421,12 +2427,12 @@ async function courseSaveAs() {
   catch (e) { return; }
   courseH = h; coursePdfLen = -1; coursePdfName = ""; $("cResume").hidden = true; courseErr = "";
   try { localStorage.setItem("ch_courseName", h.name); } catch (e) {}
-  if (await courseWrite(true)) setStatus("已存成課程檔「" + h.name + "」，之後會自動儲存", "ok");
+  if (await courseWrite(true)) setStatus("已儲存", "ok");
 }
 async function courseSave() {
   if (!courseH) return courseSaveAs();
   if (!(await courseAllow(true))) return setStatus("沒有課程檔的寫入權限", "bad");
-  if (await courseWrite(false)) setStatus("已儲存到「" + courseH.name + "」", "ok");
+  if (await courseWrite(false)) setStatus("已儲存", "ok");
   else setStatus("儲存失敗：" + courseErr, "bad");
 }
 async function courseAllow(ask) {
@@ -2473,8 +2479,7 @@ async function courseOpen() {
   courseH = h; coursePdfLen = pdfLen; coursePdfName = pdfFile ? pdfFile.name : ""; courseDirty = false; courseLast = f.lastModified;
   try { localStorage.setItem("ch_courseName", h.name); } catch (e) {}
   courseShow();
-  setStatus("已開啟課程檔「" + h.name + "」：" + log.length + " 段字幕" + (pdfFile ? "，投影片也載入了" : ""), "ok");
-  $("courseCfg").hidden = true;
+  setStatus("已開啟「" + h.name.replace(/\.classnote$/i, "") + "」", "ok");
 }
 async function courseNew() {
   if (courseH && courseDirty) await courseWrite(false);
@@ -2487,10 +2492,19 @@ async function courseNew() {
   courseH = null; coursePdfLen = -1; coursePdfName = ""; courseDirty = false; courseLast = 0; courseErr = ""; $("cResume").hidden = true;
   try { localStorage.removeItem("ch_courseName"); } catch (e) {}
   bkDirty = false; updateRedo(); courseShow();
-  setStatus("新課程：請按「載入 PDF」，再按「檔案」→「另存新檔」取名字", "ok");
+  setStatus("新課程", "ok");
 }
-$("courseBtn").onclick = () => { $("courseCfg").hidden = !$("courseCfg").hidden; courseShow(); };
-$("courseName").onclick = () => { $("courseCfg").hidden = false; courseShow(); };
+function courseMenu(open) {
+  const m = $("courseCfg");
+  if (open === undefined) open = m.hidden;
+  if (open) { const r = $("courseBtn").getBoundingClientRect(); m.style.left = r.left + "px"; m.style.top = (r.bottom + 6) + "px"; courseShow(); }
+  m.hidden = !open;
+}
+$("courseBtn").onclick = e => { e.stopPropagation(); courseMenu(); };
+$("courseName").onclick = e => { e.stopPropagation(); courseMenu(true); };
+document.addEventListener("pointerdown", e => { if (!$("courseCfg").hidden && !e.target.closest("#courseCfg, #courseBtn, #courseName")) courseMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") courseMenu(false); });
+["cNew", "cOpen", "cSave", "cSaveAs", "cResume"].forEach(id => $(id).addEventListener("click", () => courseMenu(false)));
 $("cNew").onclick = courseNew;
 $("cOpen").onclick = courseOpen;
 $("cSaveAs").onclick = courseSaveAs;
@@ -2515,9 +2529,13 @@ $("cResume").onclick = async () => {
   if (curFile && len !== curFile.size) coursePdfLen = -1;   // 投影片換過：下次整份重寫
   $("cResume").hidden = true; courseErr = ""; courseDirty = true;
   await courseWrite(false);
-  setStatus("已接回課程檔「" + h.name + "」，會繼續自動儲存", "ok");
+  setStatus("已接回「" + h.name.replace(/\.classnote$/i, "") + "」", "ok");
 };
-document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); courseSave(); } });
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  if (e.key === "s" || e.key === "S") { e.preventDefault(); courseSave(); }
+  else if (e.key === "o" || e.key === "O") { e.preventDefault(); courseOpen(); }
+});
 setInterval(() => { if (courseH && courseDirty && !courseErr && Date.now() - courseLast >= 55000) courseWrite(false); }, 15000);
 // 打開網頁時不自動去讀上次的檔案（等你按「繼續使用」才讀），讀取中途出事的話下次就不再自動接
 (() => {
@@ -2526,11 +2544,11 @@ setInterval(() => { if (courseH && courseDirty && !courseErr && Date.now() - cou
     name = localStorage.getItem("ch_courseName") || "";
   } catch (e) {}
   if (CN_OK && name) {
-    $("cResume").textContent = "接回「" + name + "」繼續自動儲存"; $("cResume").hidden = false;
+    $("cResume").textContent = "接回「" + name.replace(/\.classnote$/i, "") + "」"; $("cResume").hidden = false;
     $("courseName").textContent = name.replace(/\.classnote$/i, ""); $("courseName").className = "bad";
-    $("courseName").title = "重新打開網頁後要按「檔案」→「接回」才會繼續自動儲存";
+    $("courseName").title = "按一下接回，繼續自動儲存";
     document.title = name.replace(/\.classnote$/i, "") + "（未連上）— 上課小幫手";
-    $("cInfo").textContent = "上次用的課程檔是「" + name + "」。重新打開網頁後，按「接回」選同一個檔、按「儲存變更」，就會繼續自動儲存（畫面上的內容不會被換掉）。";
+    $("cInfo").textContent = "尚未接回";
   } else courseShow();
 })();
 // 每分鐘看一次：有新內容，而且距離上次備份滿 10 分鐘，就存
