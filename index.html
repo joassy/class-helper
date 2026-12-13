@@ -799,11 +799,58 @@
   #bar #moreMenu .fsz button { width:auto; padding:2px 10px; font-size:12px; border:1px solid var(--line); }
   #bar #moreMenu .fsz button.on { background:var(--cta); border-color:var(--cta); color:#fff; }
   .line .meta { position:relative; }
-  .line.star .meta::after { content:"★"; position:absolute; right:30px; top:-1px; color:var(--accent); font-size:14px; font-family:inherit; }
+  .line.star .meta::after { content:"★"; position:absolute; right:56px; top:-1px; color:var(--accent); font-size:14px; font-family:inherit; }
   #status .tAct { margin-left:8px; padding:2px 10px; font-size:12px; border-radius:6px; border:1px solid currentColor; background:transparent; color:inherit; }
   .hwWrap { position:relative; }
   #hwPh { position:absolute; left:16px; top:14px; color:#94A3B8; font-size:14px; pointer-events:none; }
   .mPriv { flex-basis:100%; font-size:11px; color:var(--dim); margin-top:var(--s2); }
+  /* v77 匯出視窗 */
+  #exDlg { position:fixed; z-index:95; top:50%; left:50%; transform:translate(-50%,-50%); width:420px; max-width:calc(100vw - 32px); padding:var(--s4); border:1px solid var(--line); border-radius:12px; background:#181C24; box-shadow:0 0 0 100vmax rgba(3,5,10,.55), 0 24px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:var(--s3); font-size:14px; }
+  #exDlg[hidden] { display:none; }
+  html.light #exDlg { background:#fff; box-shadow:0 0 0 100vmax rgba(15,23,42,.35), 0 24px 60px rgba(15,23,42,.25); }
+  #exDlg .mHead { display:flex; align-items:center; justify-content:space-between; font-size:15px; }
+  #exDlg .exRow { display:flex; align-items:center; gap:var(--s2); }
+  #exDlg select { flex:1; padding:6px 8px; background:var(--bg); color:var(--text); border:1px solid var(--line); }
+  #exDlg .exBtns { justify-content:flex-end; }
+  #exDlg #exGo { background:var(--cta); border-color:var(--cta); color:#fff; padding:6px 16px; }
+  /* v77 標籤 */
+  .tagRow { display:inline-flex; flex-wrap:wrap; gap:4px; }
+  .tchip { --tc:#3B82F6; font-size:11px; line-height:18px; padding:0 8px; border-radius:999px; border:1px solid color-mix(in srgb, var(--tc) 55%, transparent); color:var(--dim); background:transparent; cursor:pointer; white-space:nowrap; }
+  .tchip:hover { color:var(--text); border-color:var(--tc); }
+  .tchip.on { background:var(--tc); border-color:var(--tc); color:#fff; }
+  .tchip.old { opacity:.6; cursor:default; }
+  #pinPop .sh { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #pinPop .sh { flex-wrap:wrap; }
+  #pinPop .sh b { flex:none; }
+  #popTags { flex:1 1 auto; justify-content:flex-end; min-width:0; }
+  #noteRow { position:relative; }
+  #noteTags { position:absolute; right:56px; top:-24px; opacity:0; pointer-events:none; transition:opacity .12s; }
+  #noteRow:hover #noteTags, #noteRow:focus-within #noteTags, #noteRow.hasTags #noteTags { opacity:1; pointer-events:auto; }
+  #noteRow.hasTags #noteTags .tchip:not(.on) { display:none; }
+  #noteRow.hasTags:hover #noteTags .tchip:not(.on), #noteRow.hasTags:focus-within #noteTags .tchip:not(.on) { display:inline-block; }
+  #pvTags { margin:6px 0; }
+  .tagbtn { padding:0 6px; font:600 12px/18px var(--mono); color:var(--dim); border:1px solid transparent; border-radius:6px; background:transparent; opacity:0; }
+  .line:hover .tagbtn, .line .tagbtn:focus-visible { opacity:1; }
+  .tagbtn:hover { color:var(--text); border-color:var(--line); }
+  .line .meta { gap:4px; }
+  .ltag { --tc:#3B82F6; font:11px/16px inherit; font-family:inherit; padding:0 6px; border-radius:999px; background:var(--tc); color:#fff; }
+  .line .meta .ltag:first-of-type { margin-left:auto; }
+  .line .meta .ltag:first-of-type ~ .tagbtn { margin-left:0; }
+  .line .meta .tagbtn { margin-left:auto; }
+  .line .meta .ltag ~ .tagbtn { margin-left:4px; }
+  .line .meta .pinbtn { margin-left:2px; }
+  #tagPop { position:fixed; z-index:96; display:flex; flex-wrap:wrap; gap:4px; max-width:260px; padding:8px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.35); }
+  #tagPop[hidden] { display:none; }
+  html.light #tagPop { background:#fff; }
+  .pin.tagged { background:var(--tc) !important; color:#fff !important; }
+  .pin.tagged::before { background:linear-gradient(135deg, rgba(0,0,0,.35) 0 50%, transparent 50%) !important; }
+  #tagDlg { position:fixed; z-index:95; top:50%; left:50%; transform:translate(-50%,-50%); width:360px; max-width:calc(100vw - 32px); padding:var(--s4); border:1px solid var(--line); border-radius:12px; background:#181C24; box-shadow:0 0 0 100vmax rgba(3,5,10,.55), 0 24px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:var(--s3); font-size:14px; }
+  #tagDlg[hidden] { display:none; }
+  html.light #tagDlg { background:#fff; box-shadow:0 0 0 100vmax rgba(15,23,42,.35), 0 24px 60px rgba(15,23,42,.25); }
+  #tagDlg .mHead, #tagDlg .exRow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #tagDlg .exBtns { justify-content:flex-end; }
+  #tagDlg textarea { padding:8px 10px; background:var(--bg); color:var(--text); border:1px solid var(--line); font-size:14px; line-height:1.6; }
+  #tagDlg #tagSave { background:var(--cta); border-color:var(--cta); color:#fff; padding:6px 16px; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -825,13 +872,28 @@
       <div class="engRow">字幕字級<span class="fsz"><button data-fs="s" title="小">小</button><button data-fs="m" title="中">中</button><button data-fs="l" title="大">大</button></span></div>
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
+      <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 76</span>
+      <span id="ver">版本 77</span>
     </div>
   </span>
 </div>
 <div id="statusRow"><span id="status">尚未開始</span></div>
 
+<div id="tagDlg" hidden role="dialog" aria-label="編輯標籤"><div class="mHead"><b>編輯標籤</b><button class="mClose" data-close="tagDlg" aria-label="關閉">×</button></div>
+  <textarea id="tagIn" rows="6" placeholder="一行一個標籤"></textarea>
+  <div class="hint">一行一個，最多 6 個。改名後，已經貼上的舊名稱不會自動改。</div>
+  <div class="exRow exBtns"><button id="tagCancel">取消</button><button id="tagSave">儲存</button></div>
+</div>
+<div id="tagPop" hidden></div>
+<div id="exDlg" hidden role="dialog" aria-label="匯出筆記"><div class="mHead"><b>匯出筆記</b><button class="mClose" data-close="exDlg" aria-label="關閉">×</button></div>
+  <label class="exRow">日期<select id="exDay"></select></label>
+  <label class="exRow">單元<select id="exUnit"></select></label>
+  <label class="exRow">頁面<select id="exPages"><option value="spoken">講師有講到或我有寫的頁面</option><option value="notes">只有我寫筆記的頁面</option><option value="all">這個單元的全部頁面</option></select></label>
+  <label class="exRow">標籤<select id="exTag"></select></label>
+  <input type="checkbox" id="exOnly" hidden>
+  <div class="exRow exBtns"><button id="exCancel">取消</button><button id="exGo">匯出</button></div>
+</div>
 <div id="cfg" hidden role="dialog" aria-label="AI 翻譯和名詞表"><div class="mHead"><b>AI 翻譯和名詞表</b><button class="mClose" data-close="cfg" aria-label="關閉">×</button></div>
   <span>AI 金鑰</span>
   <input id="keyIn" type="password" placeholder="貼上金鑰…">
@@ -928,7 +990,7 @@
     <div id="hits"></div>
     <div id="photos"></div>
     <input type="file" id="photoFile" accept="image/*" multiple hidden>
-    <div id="noteRow"><textarea id="note" placeholder="本頁筆記"></textarea><span id="noteSaved">已自動儲存</span><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
+    <div id="noteRow"><textarea id="note" placeholder="本頁筆記"></textarea><span class="tagRow" id="noteTags"></span><span id="noteSaved">已自動儲存</span><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
     <div id="photoView" hidden>
       <div id="pvLeft"><div id="pvBox"><img id="pvImg" alt="實作照片"><canvas id="pvInk"></canvas></div></div>
       <div id="pvRight">
@@ -952,6 +1014,7 @@
           <button id="pvClr">清除筆跡</button>
         </div>
         <div id="pvCtx" class="ctx"></div>
+        <div class="tagRow" id="pvTags"></div>
         <textarea id="pvNote" placeholder="這張照片的說明，例如：第三步，先按這個鍵"></textarea>
         <div class="pf"><button id="pvDel">刪除這張</button><button class="hwBtn" data-for="pvNote" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="pvClose">關閉</button></div>
       </div>
@@ -960,7 +1023,7 @@
     <div id="pinPop" hidden>
       <div class="ph"><span class="num" id="popNum"></span><span class="ttl" title="拖曳這一列可移動，拉右下角可調大小">便條</span><button id="popMore" title="更多動作" aria-label="更多動作">⋯</button><button id="popOk" title="完成（Esc）" aria-label="完成">×</button></div>
       <section class="psec" id="secNote">
-        <div class="sh"><b>筆記</b></div>
+        <div class="sh"><b>筆記</b><span class="tagRow" id="popTags"></span></div>
         <textarea id="popText" placeholder="寫下這裡的重點"></textarea>
         <div id="popFigs" hidden></div>
         <div class="pf" id="popActs" hidden><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popDel" title="刪除整張便條，包括筆記和 AI 問答">刪除便條</button></div>
@@ -1011,27 +1074,56 @@ let curEngine = "";
 const setEngine = name => { curEngine = name; $("engine").textContent = "翻譯：" + name; $("engine").title = name === "AI" ? "AI 金鑰已設定，用 AI 翻譯" : name === "一般" ? "還沒設定 AI 金鑰，用一般翻譯" : "目前用的翻譯方式"; };
 
 // ---------- 儲存 ----------
-let notes = {}, log = [], annots = {}, curDoc = "";
+let notes = {}, log = [], annots = {}, curDoc = "", noteTags = {};
 // 筆記、便條、筆跡都依「檔名＋頁碼」存放，換一份投影片不會互相蓋掉
 const pk = p => (curDoc ? curDoc + "#" : "") + p;
 try { annots = JSON.parse(localStorage.getItem("ch_annot") || "{}"); } catch (e) {}
 let bkDirty = false;   // 上次備份之後有沒有新內容
 let courseDirty = false;   // 上次存進課程檔之後有沒有新內容
 function markDirty() { bkDirty = true; courseDirty = true; }
+// v77：字幕、筆記、便條、筆跡改存在瀏覽器的資料庫（IndexedDB），沒有 5 MB 的限制，三天的量放得下
+const dataDb = new Promise((res, rej) => { try { const o = indexedDB.open("ch_data", 1); o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error); } catch (e) { rej(e); } });
+const dataPut = (k, v) => dataDb.then(db => new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }));
+const dataGet = k => dataDb.then(db => new Promise((res, rej) => { const r = db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+let dataReady = false;
+const dataT = {};
+function dataSave(k, getter) {
+  if (!dataReady) return;
+  clearTimeout(dataT[k]);
+  dataT[k] = setTimeout(() => dataPut(k, getter()).catch(e => setStatus("內容存不進這台電腦：" + ((e && e.message) || e), "bad")), 250);
+}
 function saveA() {
   markDirty();
-  try { localStorage.setItem("ch_annot", JSON.stringify(annots)); }
-  catch (e) { setStatus("筆跡太多，瀏覽器存不下了：請先匯出筆記，再清除紀錄", "bad"); }
+  dataSave("annots", () => annots);
 }
 try { notes = JSON.parse(localStorage.getItem("ch_notes") || "{}"); } catch (e) {}
 try { log = JSON.parse(localStorage.getItem("ch_log") || "[]"); } catch (e) {}
 function save() {
   markDirty();
-  try {
-    localStorage.setItem("ch_notes", JSON.stringify(notes));
-    localStorage.setItem("ch_log", JSON.stringify(log));
-  } catch (e) {}
+  dataSave("notes", () => notes);
+  dataSave("noteTags", () => noteTags);
+  dataSave("log", () => log);
 }
+// 開網頁時：舊版存在 localStorage 的內容搬進資料庫（搬完刪掉，騰出空間）；之後一律從資料庫讀
+const dataLoaded = (async () => {
+  try {
+    const legacy = localStorage.getItem("ch_log") !== null || localStorage.getItem("ch_notes") !== null || localStorage.getItem("ch_annot") !== null;
+    if (legacy) {
+      await dataPut("log", log); await dataPut("notes", notes); await dataPut("annots", annots);
+      ["ch_log", "ch_notes", "ch_annot"].forEach(k => localStorage.removeItem(k));
+    } else {
+      const [l, n, a, nt] = await Promise.all([dataGet("log"), dataGet("notes"), dataGet("annots"), dataGet("noteTags")]);
+      if (nt && typeof nt === "object") noteTags = nt;
+      if (Array.isArray(l)) log = l;
+      if (n && typeof n === "object") notes = n;
+      if (a && typeof a === "object") annots = a;
+    }
+  } catch (e) { console.warn("data load", e); }
+  dataReady = true;
+})();
+dataLoaded.then(() => {
+  try { redrawAll(); updateRedo(); if (pdf) { redrawAnnots(); $("note").value = notes[pk(page)] || ""; } } catch (e) {}
+});
 
 // ---------- AI 翻譯設定 ----------
 const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -1256,7 +1348,7 @@ async function showPage(n) {
     $("pageInfo").textContent = units.length ? n + " / " + pdf.numPages : "第 " + n + " / " + pdf.numPages + " 頁";
     $("pageInfo").classList.toggle("short", !!units.length);
     markUnit();
-    $("note").value = notes[pk(n)] || "";
+    $("note").value = notes[pk(n)] || ""; if (typeof drawNoteTags === "function") drawNoteTags();
     redrawAnnots();
     drawPhotos();
   } catch (err) {
@@ -1310,7 +1402,7 @@ $("popMore").onclick = () => { $("popActs").hidden = !$("popActs").hidden; };
 $("capOnly").onclick = () => { if (!listening) $("listen").click(); };
 document.querySelectorAll(".mClose").forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
 $("cfgBtn").addEventListener("click", () => { $("moreMenu").hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { $("cfg").hidden = true; $("camCfg").hidden = true; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("cfg").hidden = true; $("camCfg").hidden = true; $("exDlg").hidden = true; $("tagDlg").hidden = true; $("tagPop").hidden = true; } });
 
 // ---------- v76：字幕字級、手寫提示 ----------
 function setCapSize(k) {
@@ -1324,6 +1416,55 @@ setCapSize((() => { try { return localStorage.getItem("ch_capSize") || "m"; } ca
 $("hwCanvas").addEventListener("pointerdown", () => { $("hwPh").hidden = true; });
 $("hwClear").addEventListener("click", () => { $("hwPh").hidden = false; });
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".hwBtn")) $("hwPh").hidden = false; }, true);
+
+// ---------- v77：標籤（便條、字幕、照片、每頁筆記共用一組；可自訂） ----------
+const TAG_COLORS = ["#3B82F6", "#EF4444", "#A855F7", "#10B981", "#F59E0B", "#EC4899"];
+let tagList = ["設定步驟", "故障排除", "我卡住的", "重點"];
+try { const t = JSON.parse(localStorage.getItem("ch_tags") || "null"); if (Array.isArray(t) && t.length) tagList = t; } catch (e) {}
+function saveTags() { try { localStorage.setItem("ch_tags", JSON.stringify(tagList)); } catch (e) {} }
+const tagColor = t => TAG_COLORS[Math.max(0, tagList.indexOf(t)) % TAG_COLORS.length];
+// 在 box 裡畫出一排標籤：已貼上的亮起來，點一下貼上／拿掉
+function tagChips(box, arr, onChange) {
+  if (!box) return;
+  const doc = box.ownerDocument; box.textContent = "";
+  tagList.forEach(t => {
+    const b = doc.createElement("button"); b.type = "button"; b.className = "tchip" + (arr.includes(t) ? " on" : ""); b.textContent = t;
+    b.style.setProperty("--tc", tagColor(t));
+    b.onclick = e => { e.stopPropagation(); const i = arr.indexOf(t); if (i < 0) arr.push(t); else arr.splice(i, 1); onChange(); tagChips(box, arr, onChange); };
+    box.append(b);
+  });
+  arr.filter(t => !tagList.includes(t)).forEach(t => { const sp = doc.createElement("span"); sp.className = "tchip on old"; sp.textContent = t; box.append(sp); });
+}
+function drawPinTags(pin) { if (pin) tagChips($("popTags"), pin.tags || (pin.tags = []), () => { saveA(); colorPins(); }); }
+function colorPins() {
+  const a = annots[pk(page)]; if (!a) return;
+  $("pinLayer").querySelectorAll(".pin").forEach((m, i) => { const t = a.pins[i] && a.pins[i].tags && a.pins[i].tags[0]; m.classList.toggle("tagged", !!t); if (t) m.style.setProperty("--tc", tagColor(t)); else m.style.removeProperty("--tc"); });
+}
+function drawNoteTags() {
+  if (!page) { $("noteTags").textContent = ""; return; }
+  const k = pk(page); const arr = noteTags[k] || (noteTags[k] = []);
+  tagChips($("noteTags"), arr, () => { if (!arr.length) delete noteTags[k]; save(); });
+  $("noteRow").classList.toggle("hasTags", arr.length > 0);
+}
+// 字幕：滑鼠移上去出現「#」，按一下跳出標籤
+function openTagPop(btn, arr, onChange) {
+  const pop = $("tagPop"), r = btn.getBoundingClientRect();
+  tagChips(pop, arr, () => { onChange(); });
+  pop.hidden = false;
+  const w = pop.offsetWidth, win = pop.ownerDocument.defaultView || window;
+  pop.style.left = Math.max(8, Math.min(win.innerWidth - w - 8, r.right - w)) + "px"; pop.style.top = (r.bottom + 6) + "px";
+}
+document.addEventListener("pointerdown", e => { const pop = $("tagPop"); if (!pop.hidden && !e.target.closest("#tagPop, .tagbtn")) pop.hidden = true; });
+$("tagBtn").onclick = () => { $("moreMenu").hidden = true; $("tagIn").value = tagList.join("\n"); $("tagDlg").hidden = false; };
+$("tagCancel").onclick = () => { $("tagDlg").hidden = true; };
+const _redrawAnnots0 = redrawAnnots;
+redrawAnnots = function () { _redrawAnnots0.apply(this, arguments); colorPins(); };
+$("tagSave").onclick = () => {
+  const t = [...new Set($("tagIn").value.split("\n").map(x => x.trim()).filter(Boolean))].slice(0, 6);
+  if (!t.length) return setStatus("至少要有一個標籤", "bad");
+  tagList = t; saveTags(); $("tagDlg").hidden = true; redrawAll(); drawNoteTags(); colorPins(); markDirty();
+  setStatus("標籤已更新", "ok");
+};
 // ---------- 把 PDF 拖進投影片區就能載入 ----------
 ["dragover", "drop"].forEach(ev => $("left").addEventListener(ev, e => {
   const f = e.dataTransfer && [...(e.dataTransfer.items || [])].find(i => i.kind === "file");
@@ -1499,7 +1640,7 @@ function openPop(i) {
   const marks = $("pinLayer").querySelectorAll(".pin"), m = marks[i]; if (!m) return;
   closePop(); popIdx = i; m.classList.add("sel");
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
-  drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]); $("popActs").hidden = true;
+  drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]); drawPinTags(a.pins[i]); $("popActs").hidden = true;
   if (!pinAsking) $("askText").value = "";
   const pop = $("pinPop"); applyPopSize(); pop.hidden = false;
   const r = m.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -2059,6 +2200,7 @@ function openPhoto(ph) {
   const im = $("pvImg");
   im.onload = () => { const c = $("pvInk"); c.width = im.naturalWidth; c.height = im.naturalHeight; pvPaint(); };
   im.src = ph.img; $("pvNote").value = ph.note || "";
+  tagChips($("pvTags"), ph.tags || (ph.tags = []), () => { idbPut(ph).catch(() => {}); });
   $("pvCtx").textContent = ph.t + " 拍攝" + (ph.ctx || []).filter(c => c.zh || c.en).map(c => "\n老師當時說：" + (c.zh || c.en)).join("");
   $("pvCtx").style.whiteSpace = "pre-wrap";
   $("photoView").hidden = false;
@@ -2307,7 +2449,10 @@ function drawLine(l, i) {
   pb.title = "把這句釘到投影片上：按一下再點投影片，或直接拖到投影片上";
   pb.onclick = ev => { ev.stopPropagation(); pinFromCaption(l); };
   pb.ondragstart = ev => { ev.dataTransfer.setData("text/plain", JSON.stringify({ zh: l.zh || "", en: l.en })); ev.dataTransfer.effectAllowed = "copy"; };
-  meta.append(pb);
+  const tb = document.createElement("button"); tb.className = "tagbtn"; tb.textContent = "#"; tb.title = "加標籤"; tb.setAttribute("aria-label", "加標籤");
+  tb.onclick = ev => { ev.stopPropagation(); openTagPop(tb, l.tags || (l.tags = []), () => { if (!l.tags.length) delete l.tags; save(); refresh(i); const nb = $("line" + i); if (nb) { const b2 = nb.querySelector(".tagbtn"); if (b2) openTagPop(b2, l.tags || (l.tags = []), () => { if (!l.tags.length) delete l.tags; save(); refresh(i); }); } }); };
+  (l.tags || []).forEach(t => { const c = document.createElement("span"); c.className = "ltag"; c.textContent = t; c.style.setProperty("--tc", tagColor(t)); meta.append(c); });
+  meta.append(tb, pb);
   d.append(meta, en, zh);
   d.onclick = () => { l.star = !l.star; save(); d.replaceWith(drawLine(l, i)); };
   d.id = "line" + i;
@@ -2616,7 +2761,7 @@ function idbReadyKv() {
   return new Promise((res, rej) => { const o = indexedDB.open("ch_course", 1); o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error); });
 }
 function courseJson() {
-  return JSON.stringify({ app: "class-helper", kind: "course", fmt: 1, ver: $("ver").textContent, t: Date.now(), doc: curFile ? curFile.name : (curDoc || ""), notes: notes, log: log, annots: annots, photos: photos });
+  return JSON.stringify({ app: "class-helper", kind: "course", fmt: 1, ver: $("ver").textContent, t: Date.now(), doc: curFile ? curFile.name : (curDoc || ""), notes: notes, noteTags: noteTags, tags: tagList, log: log, annots: annots, photos: photos });
 }
 async function courseWrite(full) {
   if (!courseH || courseBusy) return false;
@@ -2687,7 +2832,8 @@ async function courseAllow(ask) {
 }
 async function courseApply(o, pdfFile) {
   const isObj = x => x && typeof x === "object" && !Array.isArray(x);
-  log = (Array.isArray(o.log) ? o.log : []).filter(isObj); notes = isObj(o.notes) ? o.notes : {}; annots = isObj(o.annots) ? o.annots : {};
+  log = (Array.isArray(o.log) ? o.log : []).filter(isObj); notes = isObj(o.notes) ? o.notes : {}; annots = isObj(o.annots) ? o.annots : {}; noteTags = isObj(o.noteTags) ? o.noteTags : {};
+  if (Array.isArray(o.tags) && o.tags.length) { tagList = [...new Set([...tagList, ...o.tags.filter(t => typeof t === "string" && t.trim())])]; saveTags(); }
   save(); saveA();
   photos = (Array.isArray(o.photos) ? o.photos : []).filter(ph => isObj(ph) && typeof ph.id === "string" && typeof ph.img === "string" && IMG_OK.test(ph.img)).sort((a, b) => (a.ts || 0) - (b.ts || 0));
   try { await idbClear(); for (const ph of photos) await idbPut(ph); } catch (err) { setStatus("照片存不進這台電腦：" + (err && err.message), "bad"); }
@@ -2727,8 +2873,8 @@ async function courseNew() {
   if (courseH && courseDirty) await courseWrite(false);
   const unsaved = !courseH && (log.length || Object.keys(annots).length || Object.keys(notes).length || photos.length);
   if (!confirm(unsaved ? "目前的內容還沒存成課程檔，開新課程後會清掉。要繼續嗎？\n（想保留的話，先按取消，再按「另存新檔」）" : "要開始新課程嗎？目前的課程已存在「" + (courseH ? courseH.name : "") + "」，畫面會清空。")) return;
-  log = []; notes = {}; annots = {}; save(); saveA(); redrawAll(); $("note").value = ""; $("hits").textContent = "";
-  photos = []; try { await idbClear(); } catch (e) {} drawPhotos();
+  log = []; notes = {}; annots = {}; noteTags = {}; save(); saveA(); redrawAll(); $("note").value = ""; $("hits").textContent = "";
+  photos = []; try { await idbClear(); } catch (e) {} drawPhotos(); drawNoteTags();
   pdf = null; curFile = null; curDoc = ""; page = 0; units = []; $("unitSel").hidden = true;
   $("slideBox").hidden = true; $("empty").hidden = false; $("pageInfo").textContent = "尚未載入投影片"; $("fileName").textContent = ""; $("nav").classList.remove("has");
   courseH = null; coursePdfLen = -1; coursePdfName = ""; courseDirty = false; courseLast = 0; courseErr = ""; $("cResume").hidden = true;
@@ -3070,7 +3216,82 @@ async function pageImage(n, a) {
   }
   return c.toDataURL("image/jpeg", 0.82);
 }
-$("export").onclick = async () => {
+// 匯出選項：範圍（全部或某一天）、頁面（講到的頁面或只有筆記的頁面）
+function dayOf(l) { const d = new Date(l.ts || 0); return l.ts ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") : ""; }
+$("export").onclick = () => {
+  const days = [...new Set(log.map(dayOf).filter(Boolean))].sort();
+  const sel = $("exDay"); sel.textContent = "";
+  const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); };
+  add("", "全部（" + (days.length || 0) + " 天）");
+  days.forEach((d, i) => add(d, "第 " + (i + 1) + " 天　" + d.slice(5).replace("-", "/") + "（" + log.filter(l => dayOf(l) === d).length + " 段字幕）"));
+  const us = $("exUnit"); us.textContent = "";
+  const addU = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; us.append(o); };
+  addU("", "全部單元");
+  (units || []).forEach((u, i) => { if (!u.lv) addU(i, u.t + "（p." + u.p + "）"); });
+  const ts = $("exTag"); ts.textContent = "";
+  const addT = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; ts.append(o); };
+  addT("", "不篩選");
+  tagList.forEach(t => addT(t, "只要「" + t + "」"));
+  syncExPages();
+  $("exDlg").hidden = false;
+};
+function syncExPages() {
+  const allOpt = $("exPages").querySelector("option[value=all]");
+  allOpt.disabled = $("exUnit").value === "" ;
+  if (allOpt.disabled && $("exPages").value === "all") $("exPages").value = "spoken";
+  $("exPages").disabled = !!$("exTag").value;
+}
+$("exUnit").onchange = syncExPages; $("exTag").onchange = syncExPages;
+function unitRange(i) {
+  const u = units[i]; if (!u) return null;
+  const next = units.slice(i + 1).find(x => !x.lv);
+  return [u.p, next ? next.p - 1 : (pdf ? pdf.numPages : 99999), u.t];
+}
+$("exGo").onclick = () => {
+  $("exDlg").hidden = true;
+  const ui = $("exUnit").value;
+  exportNotes({ day: $("exDay").value, onlyNotes: $("exPages").value === "notes", allPages: $("exPages").value === "all", range: ui === "" ? null : unitRange(+ui), tag: $("exTag").value });
+};
+$("exCancel").onclick = () => { $("exDlg").hidden = true; };
+
+// 依標籤匯出：把貼了同一個標籤的便條、筆記、照片、字幕集中在一起（做設定卡用）
+async function exportTag(opt, inRange, inDay, lk) {
+  const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tag = opt.tag, has = o => o && Array.isArray(o.tags) && o.tags.includes(tag);
+  const byPage = new Map();
+  const bucket = k => { if (!byPage.has(k)) { const i = k.lastIndexOf("#"); byPage.set(k, { key: k, doc: i < 0 ? "" : k.slice(0, i), page: +(i < 0 ? k : k.slice(i + 1)) || 0, items: [] }); } return byPage.get(k).items; };
+  Object.keys(annots).forEach(k => { if (!inRange(k)) return; (annots[k].pins || []).forEach((pn, i) => { if (has(pn)) bucket(k).push({ type: "pin", n: i + 1, pin: pn }); }); });
+  Object.keys(noteTags).forEach(k => { if (inRange(k) && (noteTags[k] || []).includes(tag) && notes[k]) bucket(k).push({ type: "note", text: notes[k] }); });
+  for (const ph of photos) if (has(ph) && inRange(ph.k)) bucket(ph.k).push({ type: "photo", ph: ph });
+  log.forEach(l => { if (has(l) && inDay(l) && inRange(lk(l))) bucket(lk(l)).push({ type: "cap", l: l }); });
+  const list = [...byPage.values()].sort((x, y) => x.doc.localeCompare(y.doc) || x.page - y.page);
+  setStatus("整理「" + tag + "」中…");
+  let h = "<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>" + esc(tag) + "</title><style>" +
+    "body{font-family:'Microsoft JhengHei','PingFang TC',sans-serif;max-width:900px;margin:24px auto;padding:0 20px;color:#1c2430;line-height:1.6}h1{font-size:24px;margin-bottom:4px}" +
+    ".sum{color:#667}.pg{border:1px solid #d5dbe5;border-radius:8px;padding:10px 14px;margin:14px 0;break-inside:avoid}.pg h3{margin:0 0 6px;font-size:16px}" +
+    ".pg>img{width:100%;max-width:520px;border:1px solid #d5dbe5;border-radius:4px}.it{margin:8px 0;padding:6px 10px;border-left:4px solid " + tagColor(tag) + ";background:#f6f8fb;border-radius:4px}" +
+    ".k{font-size:12px;color:#667}.zh{font-size:16px}.en{font-size:13px;color:#667}.it img{max-width:100%;max-height:520px;display:block;margin-top:4px}.pt{white-space:pre-wrap}@media print{body{margin:0}}</style></head><body>";
+  h += "<h1>" + esc(tag) + "</h1><div class='sum'>" + (opt.day || "全部日期") + (opt.range ? "・" + esc(opt.range[2]) : "") + "　共 " + list.reduce((n, x) => n + x.items.length, 0) + " 項</div>";
+  if (!list.length) h += "<p class='sum'>這個範圍沒有貼「" + esc(tag) + "」的內容。</p>";
+  for (const sec of list) {
+    h += "<div class='pg'><h3>" + (sec.page ? "第 " + sec.page + " 頁" : "沒有投影片時") + "</h3>";
+    if (pdf && sec.doc === curDoc && sec.page >= 1 && sec.page <= pdf.numPages) { try { h += "<img src='" + await pageImage(sec.page, annots[sec.key]) + "' alt='投影片'>"; } catch (e) {} }
+    for (const it of sec.items) {
+      if (it.type === "pin") h += "<div class='it'><div class='k'>便條 " + it.n + "</div><div class='pt'>" + esc(it.pin.text) + "</div>" + (it.pin.figs || []).map(svg => "<img src='" + svgSrc(svg) + "' alt='示意圖'>").join("") + "</div>";
+      else if (it.type === "note") h += "<div class='it'><div class='k'>本頁筆記</div><div class='pt'>" + esc(it.text) + "</div></div>";
+      else if (it.type === "photo") { let src = it.ph.img; try { src = await composePhoto(it.ph); } catch (e) {} h += "<div class='it'><div class='k'>照片　" + esc(it.ph.t) + "</div><img src='" + src + "' alt='照片'>" + (it.ph.note ? "<div class='pt'>" + esc(it.ph.note) + "</div>" : "") + "</div>"; }
+      else h += "<div class='it'><div class='k'>字幕　" + esc(dayOf(it.l).slice(5).replace("-", "/") + " " + it.l.t) + "</div><div class='zh'>" + esc(it.l.zh) + "</div><div class='en'>" + esc(it.l.en) + "</div></div>";
+    }
+    h += "</div>";
+  }
+  h += "</body></html>";
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(new Blob([h], { type: "text/html" }));
+  el.download = tag + "-" + (courseH ? courseH.name.replace(/\.classnote$/i, "") + "-" : "") + (opt.day || "全部") + ".html";
+  el.click(); setTimeout(() => URL.revokeObjectURL(el.href), 1000);
+  setStatus("已匯出「" + tag + "」", "ok");
+}
+async function exportNotes(opt) {
   const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const d = new Date(), pad = n => String(n).padStart(2, "0");
   const day = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -3081,12 +3302,25 @@ $("export").onclick = async () => {
     const i = k.lastIndexOf("#");
     secs.set(k, { key: k, doc: i < 0 ? "" : k.slice(0, i), page: +(i < 0 ? k : k.slice(i + 1)) || 0 });
   };
-  Object.keys(notes).forEach(k => { if (notes[k] && String(notes[k]).trim()) addSec(k); });
-  Object.keys(annots).forEach(k => { const a = annots[k]; if (a && ((a.pins && a.pins.length) || (a.strokes && a.strokes.length) || (a.figs && a.figs.length))) addSec(k); });
   const lk = l => (l.doc ? l.doc + "#" : "") + (l.page || 0);
-  log.forEach(l => { if (l.star) addSec(lk(l)); });
-  photos.forEach(ph => addSec(ph.k));
-  const list = [...secs.values()].sort((x, y) => x.doc.localeCompare(y.doc) || x.page - y.page);
+  const inDay = l => !opt.day || dayOf(l) === opt.day;
+  const L = log.filter(inDay);   // 這次要匯出的字幕
+  const dayKeys = new Set(L.map(lk));
+  const hasNote = k => (notes[k] && String(notes[k]).trim()) || (() => { const a = annots[k]; return a && ((a.pins && a.pins.length) || (a.strokes && a.strokes.length) || (a.figs && a.figs.length)); })() || photos.some(ph => ph.k === k) || log.some(l => l.star && lk(l) === k);
+  const inRange = k => { if (!opt.range) return true; const i = k.lastIndexOf("#"); const pg = +(i < 0 ? k : k.slice(i + 1)) || 0; const dc = i < 0 ? "" : k.slice(0, i); return (!dc || dc === curDoc) && pg >= opt.range[0] && pg <= opt.range[1]; };
+  if (opt.tag) return exportTag(opt, inRange, inDay, lk);
+  if (opt.allPages && opt.range) {
+    for (let pg = opt.range[0]; pg <= opt.range[1]; pg++) addSec((curDoc ? curDoc + "#" : "") + pg);
+  } else if (opt.onlyNotes) {
+    // 只匯出有筆記、便條、筆跡、照片或重點句的頁面（選了某一天時，只取那天有講到的頁面）
+    const cand = new Set([...Object.keys(notes), ...Object.keys(annots), ...photos.map(ph => ph.k), ...log.filter(l => l.star).map(lk)]);
+    cand.forEach(k => { if (hasNote(k) && (!opt.day || dayKeys.has(k))) addSec(k); });
+  } else {
+    dayKeys.forEach(k => addSec(k));                         // 講師講到的頁面（有字幕的頁）
+    if (!opt.day) Object.keys({ ...notes, ...annots }).forEach(k => { if (hasNote(k)) addSec(k); });
+    if (!opt.day) photos.forEach(ph => addSec(ph.k));
+  }
+  const list = [...secs.values()].filter(x => inRange(x.key)).sort((x, y) => x.doc.localeCompare(y.doc) || x.page - y.page);
   setStatus("整理筆記中…");
   const phOut = new Map();
   for (const ph of photos) { try { phOut.set(ph.id, await composePhoto(ph)); } catch (e) {} }
@@ -3096,7 +3330,7 @@ $("export").onclick = async () => {
       try { sec.img = await pageImage(sec.page, annots[sec.key]); } catch (e) {}
     } else if (sec.page >= 1 && sec.doc) missing = true;
   }
-  const stars = log.filter(l => l.star).length;
+  const stars = L.filter(l => l.star).length;
   let h = "<!DOCTYPE html><html lang='zh-Hant'><head><meta charset='utf-8'><title>上課筆記 " + day + "</title><style>" +
     "body{font-family:'Microsoft JhengHei','PingFang TC',sans-serif;max-width:900px;margin:24px auto;padding:0 20px;color:#1c2430;line-height:1.6}" +
     "h1{font-size:24px;margin-bottom:4px}h2{font-size:18px;margin:28px 0 8px;padding-bottom:4px;border-bottom:2px solid #d5dbe5}" +
@@ -3109,10 +3343,10 @@ $("export").onclick = async () => {
     ".qa{margin:6px 0 0;padding:6px 8px;border-left:3px solid #2aa893;background:#f2faf8}.aisvg{max-width:520px;width:100%;margin-top:6px;border:1px solid #ccd}.pt{white-space:pre-wrap}.zh{font-size:16px}.en{font-size:13px;color:#667}.row{padding:5px 10px;margin:3px 0;border-left:4px solid transparent;break-inside:avoid}" +
     ".row.star{margin:6px 0}.t{font-size:11px;color:#99a}@media print{body{margin:0}}" +
     "</style></head><body>";
-  h += "<h1>上課筆記</h1><div class='sum'>" + day + "　" + $("ver").textContent + "　共 " + log.length + " 段字幕，" + stars + " 句重點</div>";
-  h += "<h2>一、投影片筆記與重點</h2>";
+  const rangeTxt = (opt.day ? opt.day : "全部日期") + (opt.range ? "・" + opt.range[2] : "");
+  h += "<h1>上課筆記" + (courseH ? "：" + esc(courseH.name.replace(/\.classnote$/i, "")) : "") + "</h1><div class='sum'>範圍：" + rangeTxt + "　共 " + L.length + " 段字幕，" + stars + " 句重點　" + (opt.onlyNotes ? "只含有筆記的頁面" : "講到的頁面") + "　匯出時間 " + day + "</div>";
   if (missing) h += "<p class='sum'>有些頁面沒有附投影片圖：匯出時只能畫出「目前載入的那份 PDF」。要補圖的話，載入那份檔案後再匯出一次。</p>";
-  if (!list.length) h += "<p class='sum'>這次沒有標重點，也沒有寫筆記。</p>";
+  if (!list.length) h += "<p class='sum'>這個範圍沒有內容。</p>";
   list.forEach(sec => {
     const a = annots[sec.key] || { pins: [] };
     h += "<div class='pg'><h3>" + (sec.page ? (sec.doc ? esc(sec.doc) + "　" : "") + "第 " + sec.page + " 頁" : "還沒載入投影片時") + "</h3>";
@@ -3132,25 +3366,24 @@ $("export").onclick = async () => {
     }
     const nt = notes[sec.key];
     if (nt && String(nt).trim()) h += "<div class='lbl'>我的筆記</div><div class='note'>" + esc(String(nt).trim()) + "</div>";
-    const st = log.filter(l => l.star && lk(l) === sec.key);
-    if (st.length) h += "<div class='lbl'>重點句</div>";
-    st.forEach(l => { h += "<div class='star'><div class='zh'>★ " + esc(l.zh) + "</div><div class='en'>" + esc(l.en) + "</div><div class='t'>" + esc(l.t) + "</div></div>"; });
+    const cs = L.filter(l => lk(l) === sec.key);
+    if (cs.length) {
+      h += "<div class='lbl'>講師在這一頁講的話（" + cs.length + " 段）</div>";
+      cs.forEach(l => { h += "<div class='row" + (l.star ? " star" : "") + "'><div class='t'>" + esc((opt.day ? "" : dayOf(l).slice(5).replace("-", "/") + " ") + l.t) + "</div><div class='zh'>" + (l.star ? "★ " : "") + esc(l.zh) + "</div><div class='en'>" + esc(l.en) + "</div></div>"; });
+    }
     h += "</div>";
   });
-  h += "<h2>二、完整逐字稿</h2><div class='sum'>黃底是標過重點的句子。翻譯是機器翻的，重要內容請對照英文。</div>";
-  log.forEach(l => {
-    h += "<div class='row" + (l.star ? " star" : "") + "'><div class='t'>" + esc(l.t) + (l.page ? "　第 " + l.page + " 頁" : "") + "</div><div class='zh'>" + (l.star ? "★ " : "") + esc(l.zh) + "</div><div class='en'>" + esc(l.en) + "</div></div>";
-  });
+  h += "<p class='sum'>翻譯是機器翻的，重要內容請對照英文。</p>";
   h += "</body></html>";
   const el = document.createElement("a");
   el.href = URL.createObjectURL(new Blob([h], { type: "text/html" }));
-  el.download = "上課筆記-" + day + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".html";
+  el.download = "上課筆記-" + (courseH ? courseH.name.replace(/\.classnote$/i, "") + "-" : "") + (opt.day || "全部") + (opt.range ? "-" + opt.range[2].replace(/[\\/:*?"<>|]/g, "") : "") + ".html";
   el.click();
   setTimeout(() => URL.revokeObjectURL(el.href), 1000);
   setStatus("筆記已匯出", "ok");
   if (bkDirty) doBackup("auto");
   if (courseH && courseDirty) courseWrite(false);
-};
+}
 
 $("clear").onclick = async () => {
   if (!confirm("確定要清除所有字幕、筆記、便條、筆跡和照片嗎？建議先按「匯出筆記」。")) return;
