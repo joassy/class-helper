@@ -272,7 +272,7 @@
   #photoView textarea { background:#1b2130; }
   #hwToast { background:#202737; border-color:var(--ok); color:var(--ok); }
   /* ---------- 版本 47：參考商業軟體的做法 ----------
-     工具列只有一排、不換行，少用的收進「更多」選單，會刪資料的動作和其他動作分開（Fluent 2 工具列準則）；
+     工具列只有一排、不換行，少用的收進「設定」選單，會刪資料的動作和其他動作分開（Fluent 2 工具列準則）；
      用明暗層次分出主次、強調色少用（Linear 的介面改版）；每個區塊有自己的標題列。 */
   #bar { display:flex; flex-wrap:nowrap; align-items:center; gap:6px 12px; padding:8px 12px; height:54px; }
   #bar .grp { flex:none; }
@@ -790,6 +790,20 @@
   .line .en, .line:last-child .en, html.light .line .en, html.light .line:last-child .en { color:var(--en); font-size:15px; line-height:1.5; font-weight:400; }
   .line .zh, .line:last-child .zh, html.light .line .zh, html.light .line:last-child .zh { color:var(--zh); font-size:17px; line-height:1.7; font-weight:500; margin-top:6px; }
   .line.star .zh, html.light .line.star .zh, .line.star:last-child .zh, html.light .line.star:last-child .zh { color:var(--zhStar); font-size:17px; line-height:1.7; font-weight:500; margin-top:6px; }
+  /* v76 字幕字級（設定 → 字幕字級）、重點星號在右上角、通知按鈕、手寫提示、隱私小字 */
+  body.cap-s .line .en, body.cap-s .line:last-child .en, html.light body.cap-s .line .en { font-size:13px !important; }
+  body.cap-s .line .zh, body.cap-s .line:last-child .zh, body.cap-s .line.star .zh, html.light body.cap-s .line .zh, html.light body.cap-s .line.star .zh { font-size:15px !important; line-height:1.6 !important; }
+  body.cap-l .line .en, body.cap-l .line:last-child .en, html.light body.cap-l .line .en { font-size:17px !important; }
+  body.cap-l .line .zh, body.cap-l .line:last-child .zh, body.cap-l .line.star .zh, html.light body.cap-l .line .zh, html.light body.cap-l .line.star .zh { font-size:20px !important; line-height:1.7 !important; }
+  .fsz { display:inline-flex; gap:2px; }
+  #bar #moreMenu .fsz button { width:auto; padding:2px 10px; font-size:12px; border:1px solid var(--line); }
+  #bar #moreMenu .fsz button.on { background:var(--cta); border-color:var(--cta); color:#fff; }
+  .line .meta { position:relative; }
+  .line.star .meta::after { content:"★"; position:absolute; right:30px; top:-1px; color:var(--accent); font-size:14px; font-family:inherit; }
+  #status .tAct { margin-left:8px; padding:2px 10px; font-size:12px; border-radius:6px; border:1px solid currentColor; background:transparent; color:inherit; }
+  .hwWrap { position:relative; }
+  #hwPh { position:absolute; left:16px; top:14px; color:#94A3B8; font-size:14px; pointer-events:none; }
+  .mPriv { flex-basis:100%; font-size:11px; color:var(--dim); margin-top:var(--s2); }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -808,10 +822,11 @@
     <div id="moreMenu" hidden>
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
+      <div class="engRow">字幕字級<span class="fsz"><button data-fs="s" title="小">小</button><button data-fs="m" title="中">中</button><button data-fs="l" title="大">大</button></span></div>
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 75</span>
+      <span id="ver">版本 76</span>
     </div>
   </span>
 </div>
@@ -819,24 +834,25 @@
 
 <div id="cfg" hidden role="dialog" aria-label="AI 翻譯和名詞表"><div class="mHead"><b>AI 翻譯和名詞表</b><button class="mClose" data-close="cfg" aria-label="關閉">×</button></div>
   <span>AI 金鑰</span>
-  <input id="keyIn" type="password" placeholder="貼上 API 金鑰（只存在這台電腦）">
+  <input id="keyIn" type="password" placeholder="貼上金鑰…">
   <span>模型</span>
   <input id="modelIn" placeholder="claude-haiku-5-5">
   <button id="cfgSave">儲存</button>
-  <span class="hint">留空則用一般翻譯</span>
+  <span class="hint">留空使用預設翻譯</span>
   <div class="cfgrow">
     <label><input type="checkbox" id="sendSlide"> 把當頁投影片文字也傳給 AI 參考（教材不能外流時請不要勾）</label>
   </div>
   <div class="cfgrow">
-    <div class="hint">名詞表：每行「英文 = 中文」，開頭加 * 會顯示成「中文（英文）」</div>
+    <div class="hint">自訂詞彙（每行一組：英文 = 中文；加 * 顯示「中文（英文）」）</div>
     <textarea id="glossIn" spellcheck="false"></textarea>
+    <div class="mPriv">金鑰與名詞表只存在這台電腦</div>
     <button id="glossReset">還原成預設名詞表</button>
   </div>
 </div>
 
 <div id="camCfg" hidden role="dialog" aria-label="手機拍照"><div class="mHead"><b>手機拍照</b><button class="mClose" data-close="camCfg" aria-label="關閉">×</button></div>
   <div class="cfgrow">
-    <div class="hint">貼上 Firebase 的 firebaseConfig</div>
+    <div class="hint">貼上 Firebase 設定（firebaseConfig）</div>
     <textarea id="fbIn" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", appId: "..." };'></textarea>
   </div>
   <button id="fbSave">儲存並連線</button>
@@ -901,7 +917,7 @@
       <button id="tErase" title="在筆跡上劃過，擦掉整筆">橡皮擦</button>
       <button id="tUndo">復原</button>
       <span class="tsep"></span><button id="tClear" title="清除這一頁的所有筆跡" aria-label="清除筆跡"></button>
-      <label id="penOnlyBox" title="勾選後，手指和手掌碰到投影片不會留下筆跡"><input type="checkbox" id="penOnly"> 只有筆尖能畫</label>
+      <label id="penOnlyBox" title="勾選後，手指和手掌碰到投影片不會留下筆跡"><input type="checkbox" id="penOnly"> 只限觸控筆</label>
       <span id="toolHint"></span>
     </div>
     </div>
@@ -959,7 +975,7 @@
     <div id="hwPad" hidden>
       <div class="hwBox">
         <div class="hwTitle">手寫辨識</div>
-        <canvas id="hwCanvas"></canvas>
+        <div class="hwWrap"><canvas id="hwCanvas"></canvas><div id="hwPh">在此手寫…</div></div>
         <div class="pf"><button id="hwCancel">取消</button><button id="hwUndo">復原</button><button id="hwClear">清除</button><span id="hwStatus" class="hint"></span><button id="hwGo">辨識並填入</button></div>
       </div>
     </div>
@@ -1277,12 +1293,17 @@ $("pageIn").addEventListener("blur", () => closePageIn(true));
 // ---------- v70：Gemini 第二輪建議（提示改成右上角通知、便條「⋯」、只用字幕、設定視窗） ----------
 let toastT = 0;
 const _setStatus0 = setStatus;
-setStatus = (msg, cls) => {
+setStatus = (msg, cls, act) => {
   _setStatus0(msg, cls);
   const st = $("status"); clearTimeout(toastT);
+  if (act && msg) {
+    const b = st.ownerDocument.createElement("button"); b.className = "tAct"; b.textContent = act.label;
+    b.onclick = e => { e.stopPropagation(); st.classList.add("gone"); act.fn(); };
+    st.append(" ", b);
+  }
   st.classList.remove("gone");
   if (!msg || /^聆聽中/.test(msg)) { st.classList.add("gone"); return; }   // 聆聽中看「停止」按鈕上的紅點就好，不另外跳通知
-  toastT = setTimeout(() => st.classList.add("gone"), cls === "bad" ? 6000 : 4000);
+  toastT = setTimeout(() => st.classList.add("gone"), act ? 10000 : cls === "bad" ? 6000 : 4000);
 };
 $("status").classList.add("gone");
 $("popMore").onclick = () => { $("popActs").hidden = !$("popActs").hidden; };
@@ -1290,6 +1311,19 @@ $("capOnly").onclick = () => { if (!listening) $("listen").click(); };
 document.querySelectorAll(".mClose").forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
 $("cfgBtn").addEventListener("click", () => { $("moreMenu").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { $("cfg").hidden = true; $("camCfg").hidden = true; } });
+
+// ---------- v76：字幕字級、手寫提示 ----------
+function setCapSize(k) {
+  document.body.classList.remove("cap-s", "cap-m", "cap-l"); document.body.classList.add("cap-" + k);
+  document.querySelectorAll(".fsz button").forEach(b => b.classList.toggle("on", b.dataset.fs === k));
+  try { localStorage.setItem("ch_capSize", k); } catch (e) {}
+  if (typeof scrollCaps === "function") try { scrollCaps(); } catch (e) {}
+}
+document.querySelectorAll(".fsz button").forEach(b => b.onclick = e => { e.stopPropagation(); setCapSize(b.dataset.fs); });
+setCapSize((() => { try { return localStorage.getItem("ch_capSize") || "m"; } catch (e) { return "m"; } })());
+$("hwCanvas").addEventListener("pointerdown", () => { $("hwPh").hidden = true; });
+$("hwClear").addEventListener("click", () => { $("hwPh").hidden = false; });
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".hwBtn")) $("hwPh").hidden = false; }, true);
 // ---------- 把 PDF 拖進投影片區就能載入 ----------
 ["dragover", "drop"].forEach(ev => $("left").addEventListener(ev, e => {
   const f = e.dataTransfer && [...(e.dataTransfer.items || [])].find(i => i.kind === "file");
@@ -1331,7 +1365,7 @@ function setTool(t, hint) {
   $("tPin").classList.toggle("on", tool === "pin");
   $("tPen").classList.toggle("on", tool === "pen");
   $("penOpts").hidden = tool !== "pen";
-  $("toolHint").textContent = hint || (tool === "pin" ? "點投影片放便條" : tool === "pen" ? "再按一次「畫筆」結束" : tool === "erase" ? "劃過筆跡即可擦掉" : "");
+  $("toolHint").textContent = hint || (tool === "pin" ? "點投影片放便條" : tool === "pen" ? "畫筆模式 · 再按一次畫筆結束" : tool === "erase" ? "劃過筆跡即可擦掉" : "");
   if (tool !== "pin") pendingPin = null;
 }
 $("tPin").onclick = () => { if (!pdf) return setStatus("請先載入投影片", "bad"); setTool(tool === "pin" ? "" : "pin"); };
@@ -1598,7 +1632,7 @@ $("askText").addEventListener("keydown", e => {
 });
 $("popAsk").onclick = async () => {
   if (pinAsking) return;
-  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「更多」→「AI 翻譯和名詞表」", "bad");
+  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「設定」→「AI 翻譯和名詞表」", "bad");
   const k = pk(page), a = annots[k], pin = a && a.pins[popIdx];
   if (!pin) return;
   const q = ($("askText").value || "").trim() || "這一頁在講什麼？請用簡單的中文說明重點。";
@@ -1623,7 +1657,7 @@ $("popAsk").onclick = async () => {
     saveA();
     const a2 = annots[pk(page)];
     if (a2 && a2.pins[popIdx] === pin) drawPinAnswers(pin);
-    setStatus("AI 已回答" + (r.svg ? "（附圖）" : ""), "ok");
+    setStatus(r.svg ? "AI 已回覆並附圖" : "AI 已回覆", "ok");
   } catch (e) {
     setStatus("問 AI 沒有成功：" + ((e && e.message) || e) + "。請確認網路後再按一次。", "bad");
   } finally {
@@ -1694,7 +1728,7 @@ $("selPin").onclick = () => {
 };
 $("selAsk").onclick = () => {
   const t = selText; hideSelBar(); $("txtLayer").ownerDocument.getSelection().removeAllRanges();
-  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「更多」→「AI 翻譯和名詞表」", "bad");
+  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「設定」→「AI 翻譯和名詞表」", "bad");
   let i = $("pinPop").hidden ? -1 : popIdx;
   if (i < 0) { i = pinAtSel(""); if (i == null) return; openPop(i); }
   $("askText").value = "投影片上這段「" + t + "」是什麼意思？請解釋，並說明它在這一頁的重點。";
@@ -1828,7 +1862,7 @@ function hwShow() {
 }
 function openHw(id) {
   hwTarget = id; hwSink = hwSinkFor(id); hwStrokes = []; hwCur = null; hwPtr = null;
-  $("hwStatus").textContent = !aiKey ? "還沒設定 AI 金鑰：請先在筆電按「更多」裡的「AI 翻譯和名詞表」貼上金鑰" : !hwSink ? "請先載入投影片" : "";
+  $("hwStatus").textContent = !aiKey ? "還沒設定 AI 金鑰：請先在筆電按「設定」裡的「AI 翻譯和名詞表」貼上金鑰" : !hwSink ? "請先載入投影片" : "";
   hwShow();
 }
 // 只取有寫字的範圍、縮小後再送出，傳得快、辨識也快
@@ -1907,7 +1941,7 @@ $("hwUndo").onclick = () => { hwStrokes.pop(); hwPaint(); };
 })();
 $("hwGo").onclick = () => {
   if (!hwStrokes.length) { $("hwStatus").textContent = "還沒寫字"; return; }
-  if (!aiKey) { $("hwStatus").textContent = "還沒設定 AI 金鑰：請先在筆電按「更多」裡的「AI 翻譯和名詞表」貼上金鑰"; return; }
+  if (!aiKey) { $("hwStatus").textContent = "還沒設定 AI 金鑰：請先在筆電按「設定」裡的「AI 翻譯和名詞表」貼上金鑰"; return; }
   if (!hwSink) { $("hwStatus").textContent = "找不到要填入的欄位，請按取消後重新開啟"; return; }
   // 送出後馬上關掉手寫板，不用等；辨識好了會自動填進去
   const job = { target: hwTarget, sink: hwSink, strokes: hwStrokes.slice(), img: hwImage() };
@@ -2241,7 +2275,7 @@ async function translate(text, from, to, ctx) {
       if (out) { setEngine("AI"); ctx.used = "AI"; return out; }
     } catch (e) {
       if (ctx.aiOnly) throw e;
-      setStatus("AI 翻譯失敗，暫用一般翻譯，恢復後自動補翻", "bad"); $("status").title = e.message;
+      setStatus("翻譯失敗，暫用一般翻譯", "bad", { label: "立即補翻", fn: () => redoPending(true) }); $("status").title = e.message;
     }
     if (ctx.aiOnly) throw new Error("AI 沒有回應");
   }
@@ -2261,7 +2295,7 @@ function drawLine(l, i) {
   d.className = "line" + (l.star ? " star" : "");
   d.title = "點一下標成重點";
   const meta = document.createElement("div"); meta.className = "meta";
-  meta.title = [l.eng, l.why].filter(Boolean).join("：") || ""; meta.textContent = (l.star ? "★ " : "") + l.t + (l.page ? " · P." + l.page : "") + (l.redo ? " · 待補翻" : "");
+  meta.title = [l.eng, l.why].filter(Boolean).join("：") || ""; meta.textContent = l.t + (l.page ? " · P." + l.page : "") + (l.redo ? " · 待補翻" : "");
   const en = document.createElement("div"); en.className = "en";
   // 講師講中文的段落沒有英文原句；如果 AI 校正過，就把原始辨識放在這裡方便對照
   en.textContent = l.en || ((l.src === "zh" && l.fixed && l.raw && l.raw !== l.zh) ? "原始辨識：" + l.raw : "");
@@ -2858,7 +2892,7 @@ function startRec() {
     }
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       listening = false; updateBtn();
-      setStatus("麥克風被封鎖：請在網址列左側允許麥克風", "bad");
+      setStatus("麥克風已封鎖 · 請於網址列允許", "bad");
     } else if (e.error === "audio-capture") {
       setStatus("找不到麥克風，或麥克風被別的程式佔用", "bad");
     } else if (e.error === "network") {
@@ -3152,7 +3186,7 @@ $("clear").onclick = async () => {
   split.addEventListener("pointercancel", end);
 })();
 
-// 「更多」選單：按一下打開，點外面或選了項目就收起來
+// 「設定」選單：按一下打開，點外面或選了項目就收起來
 $("moreBtn").onclick = e => { e.stopPropagation(); $("moreMenu").hidden = !$("moreMenu").hidden; };
 document.addEventListener("click", e => { const m = $("moreMenu"); if (!m.hidden && !m.contains(e.target)) m.hidden = true; });
 $("moreMenu").addEventListener("click", e => { if (e.target.closest("button")) $("moreMenu").hidden = true; });
