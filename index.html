@@ -461,6 +461,21 @@
   #popFigs .nfig { flex:0 0 auto; }
   #popFigs img { width:auto; max-width:100%; height:110px; object-fit:contain; cursor:zoom-in; }
   #popAns img { max-height:190px; width:auto; max-width:100%; object-fit:contain; }
+  /* v59 便條可調大小、可移動 */
+  #pinPop .ph { cursor:move; user-select:none; touch-action:none; }
+  #popSize { position:absolute; right:2px; bottom:2px; width:18px; height:18px; cursor:nwse-resize; touch-action:none; opacity:.7;
+    background:linear-gradient(135deg, transparent 0 45%, var(--dim) 45% 52%, transparent 52% 64%, var(--dim) 64% 71%, transparent 71% 83%, var(--dim) 83% 90%, transparent 90%); }
+  #popSize:hover { opacity:1; }
+  #pinPop { position:fixed; }
+  #pinPop.sized { display:flex; flex-direction:column; max-height:none; max-width:none; overflow:hidden; }
+  #pinPop.sized:not([hidden]) { display:flex; }
+  #pinPop.sized #secNote { flex:0 1 auto; display:flex; flex-direction:column; min-height:0; overflow:auto; }
+  #pinPop.sized #secNote #popText { width:100%; min-width:0; max-width:none; resize:vertical; }
+  #pinPop.sized #secAsk { flex:1 1 0; display:flex; flex-direction:column; min-height:160px; }
+  #pinPop.sized #popAns { flex:1 1 auto; max-height:none; min-height:0; }
+  #pinPop.sized #popAns img { max-height:none; width:100%; }
+  #pinPop.sized #secNote > * { flex-shrink:0; }
+  #pinPop.sized #popFigs img { height:160px; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -479,7 +494,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 58</span>
+      <span id="ver">版本 59</span>
     </div>
   </span>
 </div>
@@ -599,7 +614,7 @@
     </div>
     <div id="hwToast" hidden>手寫辨識中…</div>
     <div id="pinPop" hidden>
-      <div class="ph"><span class="num" id="popNum"></span><span class="ttl">便條</span><span class="hint">拖曳圖釘可移動</span><button id="popOk">完成</button></div>
+      <div class="ph"><span class="num" id="popNum"></span><span class="ttl">便條</span><span class="hint">拖這裡可移動，右下角可調大小</span><button id="popOk">完成</button></div>
       <section class="psec" id="secNote">
         <div class="sh"><b>筆記</b><span class="hint">會匯出</span></div>
         <textarea id="popText" placeholder="寫下這裡的重點"></textarea>
@@ -611,6 +626,7 @@
         <div id="popAns" hidden></div>
         <div class="askrow"><textarea id="askText" rows="2" placeholder="想問什麼？空白直接按，AI 會說明這一頁的重點"></textarea><button id="popAsk" title="按 Enter 也可以送出；Shift＋Enter 換行">問 AI</button></div>
       </section>
+      <div id="popSize" title="拖曳調整便條大小；按兩下恢復原本大小"></div>
     </div>
     <div id="hwPad" hidden>
       <div class="hwBox">
@@ -1001,7 +1017,7 @@ function openPop(i) {
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
   drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]);
   if (!pinAsking) $("askText").value = "";
-  const pop = $("pinPop"); pop.hidden = false;
+  const pop = $("pinPop"); applyPopSize(); pop.hidden = false;
   const r = m.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let x = r.right + 8, y = r.top - 10;
   const win = pop.ownerDocument.defaultView || window;
@@ -1075,10 +1091,40 @@ function drawPinAnswers(pin) {
   if (qa.length) box.scrollTop = box.scrollHeight;
   fitPop();
 }
+// 便條可以調大小（拉右下角）、可以移動（拖標題列）；大小會記住
+let popSz = null; try { popSz = JSON.parse(localStorage.getItem("ch_popSize") || "null"); } catch (e) {}
+function applyPopSize() {
+  const pop = $("pinPop"), win = pop.ownerDocument.defaultView || window;
+  pop.classList.toggle("sized", !!popSz);
+  if (popSz) { pop.style.width = Math.min(popSz.w, win.innerWidth - 16) + "px"; pop.style.height = Math.min(popSz.h, win.innerHeight - 16) + "px"; }
+  else { pop.style.width = ""; pop.style.height = ""; }
+}
+(() => {
+  const pop = $("pinPop"), h = $("popSize"), bar = pop.querySelector(".ph");
+  let mode = "", sx = 0, sy = 0, o = null;
+  const win = () => pop.ownerDocument.defaultView || window;
+  h.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); const r = pop.getBoundingClientRect(); mode = "size"; sx = e.clientX; sy = e.clientY; o = { w: r.width, h: r.height }; h.setPointerCapture(e.pointerId); });
+  bar.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; e.preventDefault(); const r = pop.getBoundingClientRect(); mode = "move"; sx = e.clientX; sy = e.clientY; o = { x: r.left, y: r.top }; bar.setPointerCapture(e.pointerId); });
+  const mv = e => {
+    if (!mode) return;
+    const W = win().innerWidth, H = win().innerHeight, r = pop.getBoundingClientRect();
+    if (mode === "size") {
+      popSz = { w: Math.round(Math.max(320, Math.min(W - r.left - 8, o.w + e.clientX - sx))), h: Math.round(Math.max(300, Math.min(H - r.top - 8, o.h + e.clientY - sy))) };
+      applyPopSize();
+    } else {
+      pop.style.left = Math.max(8 - r.width + 80, Math.min(W - 80, o.x + e.clientX - sx)) + "px";
+      pop.style.top = Math.max(8, Math.min(H - 40, o.y + e.clientY - sy)) + "px";
+    }
+  };
+  const up = () => { if (mode === "size" && popSz) try { localStorage.setItem("ch_popSize", JSON.stringify(popSz)); } catch (e) {} mode = ""; };
+  [h, bar].forEach(el => { el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); });
+  h.addEventListener("dblclick", () => { popSz = null; try { localStorage.removeItem("ch_popSize"); } catch (e) {} applyPopSize(); fitPop(); });
+})();
 // 便條內容變長時，把便條拉回畫面內
 function fitPop() {
   const pop = $("pinPop"); if (pop.hidden) return;
   const win = pop.ownerDocument.defaultView || window, r = pop.getBoundingClientRect();
+  if (pop.classList.contains("sized")) return;
   if (r.bottom > win.innerHeight - 8) pop.style.top = Math.max(8, win.innerHeight - 8 - r.height) + "px";
 }
 function drawNoteFigs(pin) {
@@ -1141,7 +1187,7 @@ function popOutside(e) {
   if (e.target.closest("#pinPop") || e.target.closest("#hwPad") || e.target.classList.contains("pin")) return;
   closePop();
 }
-document.addEventListener("pointerdown", popOutside);
+// v59：點到便條外面不再自動關閉，要按「完成」或 Esc 才會關
 function addPin(clientX, clientY, data) {
   const r = $("slide").getBoundingClientRect();
   const x = (clientX - r.left) / r.width, y = (clientY - r.top) / r.height;
