@@ -490,6 +490,13 @@
   #selBar button { font-size:13px; padding:4px 10px; border-radius:7px; }
   #selBar #selAsk { color:var(--ok); border-color:#235a52; }
   #selBar #selPin { color:#ffd75e; border-color:#6b5a2a; }
+  #unitSel { width:118px; max-width:22vw; margin-left:4px; padding:4px 6px; font-size:13px; background:var(--panel2, #242b3c); color:var(--text); border:1px solid var(--line); border-radius:8px; text-overflow:ellipsis; cursor:pointer; }
+  #pageInfo.short { min-width:58px; }
+  /* 「只有筆尖能畫」只在用畫筆／橡皮擦時出現（排在第二列），平常讓第一列放得下單元選單 */
+  #slideHead #tools:not(:has(> #tPen.on, > #tErase.on)) #penOnlyBox { display:none; }
+  #slideHead #penOnlyBox { order:10; }
+  #unitSel option { background:#202737; color:var(--text); }
+  #left.popped #unitSel { width:220px; font-size:15px; padding:8px; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -508,7 +515,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 61</span>
+      <span id="ver">版本 62</span>
     </div>
   </span>
 </div>
@@ -561,6 +568,7 @@
       <button id="prev" title="上一頁（鍵盤 ←）" aria-label="上一頁"></button>
       <span id="pageInfo">尚未載入投影片</span>
       <button id="next" title="下一頁（鍵盤 →）" aria-label="下一頁"></button>
+      <select id="unitSel" hidden title="跳到某個單元（讀取 PDF 裡的書籤）" aria-label="跳到單元"></select>
       <button id="fsBtn" hidden>全螢幕</button>
       <button id="dockBtn" hidden>收回筆電</button>
       <span id="ptrType"></span>
@@ -803,6 +811,40 @@ async function callAI(system, user, history, model, opts) {
   return txt;
 }
 
+
+// ---------- 單元選單：讀 PDF 的書籤，選了就跳到那一頁 ----------
+let units = [];   // [{t, p, lv}]
+async function loadUnits() {
+  units = [];
+  const sel = $("unitSel"); sel.textContent = ""; sel.hidden = true;
+  try {
+    const out = await pdf.getOutline();
+    const walk = async (items, lv) => {
+      for (const it of items || []) {
+        let pg = 0;
+        try {
+          let d = it.dest; if (typeof d === "string") d = await pdf.getDestination(d);
+          if (Array.isArray(d) && d[0]) pg = (typeof d[0] === "object" ? await pdf.getPageIndex(d[0]) : d[0]) + 1;
+        } catch (e) {}
+        if (pg) units.push({ t: (it.title || "").replace(/[\u3000\s]+/g, " ").trim(), p: pg, lv: lv });
+        if (lv < 1 && it.items && it.items.length) await walk(it.items, lv + 1);
+      }
+    };
+    await walk(out, 0);
+  } catch (e) {}
+  if (!units.length) return;
+  const doc = sel.ownerDocument;
+  const o0 = doc.createElement("option"); o0.value = ""; o0.textContent = "單元…"; o0.disabled = true; sel.append(o0);
+  units.forEach((u, i) => { const o = doc.createElement("option"); o.value = i; o.textContent = (u.lv ? "　　" : "") + u.t + "（p." + u.p + "）"; sel.append(o); });
+  sel.hidden = false;
+}
+function markUnit() {
+  const sel = $("unitSel"); if (sel.hidden || !units.length) return;
+  let k = -1; units.forEach((u, i) => { if (u.p <= page && (k < 0 || u.p >= units[k].p)) k = i; });
+  sel.value = k >= 0 ? String(k) : "";
+  sel.title = k >= 0 ? "目前在：" + units[k].t + "（換單元請點這裡）" : "跳到某個單元";
+}
+$("unitSel").addEventListener("change", () => { const u = units[+$("unitSel").value]; if (u) showPage(u.p); $("unitSel").blur(); });
 // ---------- PDF ----------
 let pdf = null, page = 0, pageWords = [], pageText = [], docFreq = {}, rendering = false, pendingPage = 0;
 const STOP = new Set("this that with from have will your they them then than what when where which while there their about into over also been were would could should these those here just like some more most very much many such only other each because between after before under again does doing done make made using used being".split(" "));
@@ -830,6 +872,7 @@ $("file").addEventListener("change", async e => {
       set.forEach(w => { docFreq[w] = (docFreq[w] || 0) + 1; });
     }
     curDoc = f.name; page = 0; wantPage = 0;
+    await loadUnits();
     $("empty").hidden = true; $("slideBox").hidden = false;
     await showPage(1);
     setStatus("投影片已載入，共 " + pdf.numPages + " 頁", "ok");
@@ -867,7 +910,10 @@ async function showPage(n) {
       const end = tl.ownerDocument.createElement("div"); end.className = "endOfContent"; tl.append(end);
     } catch (e) {}
     page = n;
-    $("pageInfo").textContent = "第 " + n + " / " + pdf.numPages + " 頁";
+    // 有單元選單時頁碼寫短一點，讓工具列維持一排
+    $("pageInfo").textContent = units.length ? n + " / " + pdf.numPages : "第 " + n + " / " + pdf.numPages + " 頁";
+    $("pageInfo").classList.toggle("short", !!units.length);
+    markUnit();
     $("note").value = notes[pk(n)] || "";
     redrawAnnots();
     drawPhotos();
@@ -884,7 +930,7 @@ $("prev").onclick = () => turn(-1);
 $("next").onclick = () => turn(1);
 window.addEventListener("resize", () => { if (pdf) showPage(page); });
 function navKeys(e) {
-  if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
   if (e.key === "ArrowLeft") turn(-1);
   if (e.key === "ArrowRight") turn(1);
 }
