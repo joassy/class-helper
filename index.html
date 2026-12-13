@@ -766,6 +766,22 @@
   #cfg, #camCfg { padding:var(--s4) !important; gap:var(--s2) var(--s3) !important; }
   #status, #status.bad, #status.ok { padding:var(--s2) var(--s3) !important; }
   #empty { padding:var(--s4) var(--s4); }
+  /* v72 清除筆跡改成垃圾桶圖示；投影片工具列空間不夠時只顯示圖示，不換行 */
+  #tClear::before { content:""; display:inline-block; width:16px; height:16px; vertical-align:-3px; background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
+  #tClear { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"); padding:4px 8px; }
+  #tClear:hover { color:var(--bad); }
+  #slideHead { container-type:inline-size; container-name:shead; }
+  #slideHead #tools { flex-wrap:wrap; }
+  #slideHead #tools > button { white-space:nowrap; flex:none; }
+  @container shead (max-width: 680px) {
+    #slideHead #tools > button:not(.on) { font-size:0; padding:6px 8px; }
+    #slideHead #tools > button:not(.on)::before { width:16px; height:16px; margin-right:0; }
+    #slideHead #unitSel { width:110px; }
+  }
+  @container shead (max-width: 560px) {
+    #slideHead #tools > button { font-size:0; padding:6px 8px; }
+    #slideHead #tools > button::before { width:16px; height:16px; margin-right:0; }
+  }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -787,7 +803,7 @@
       <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 71</span>
+      <span id="ver">版本 72</span>
     </div>
   </span>
 </div>
@@ -876,7 +892,7 @@
       </span>
       <button id="tErase" title="在筆跡上劃過，擦掉整筆">橡皮擦</button>
       <button id="tUndo">復原</button>
-      <span class="tsep"></span><button id="tClear" title="清除這一頁的所有筆跡">清除筆跡</button>
+      <span class="tsep"></span><button id="tClear" title="清除這一頁的所有筆跡" aria-label="清除筆跡"></button>
       <label id="penOnlyBox" title="勾選後，手指和手掌碰到投影片不會留下筆跡"><input type="checkbox" id="penOnly"> 只有筆尖能畫</label>
       <span id="toolHint"></span>
     </div>
