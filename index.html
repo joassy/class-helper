@@ -310,7 +310,7 @@
   #capCount { color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
   #right { counter-reset:capLines capStars; }
   .line { counter-increment:capLines; } .line.star { counter-increment:capLines capStars; }
-  #capCount::after { content:counter(capLines) " 段　★ " counter(capStars); }
+  #capCount::after { content:"★ " counter(capStars); }
   #nav { border-bottom:1px solid #1d2332; margin-bottom:8px; padding:9px 14px 8px; }
   @media (max-width:1270px) { #bar { flex-wrap:wrap; height:auto; } }
   /* ---------- 版本 48：圖示改成同一套線條圖示（用 CSS 畫，顏色跟著文字走） ---------- */
@@ -628,6 +628,101 @@
   html.light #moreMenu #clear { color:#b3261e; }
   #courseBtn::before { content:""; display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.42em; vertical-align:-.19em; background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
   #courseBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z'/%3E%3C/svg%3E"); }
+  /* ===== v70 Gemini 第二輪：配色、字型、圓角、工具列、通知、字幕卡、便條、手寫、設定視窗 ===== */
+  :root { --bg:#0B0E14; --panel:#131822; --panel2:#1C2333; --line:#263044; --text:#F1F5F9; --dim:#94A3B8; --accent:#F59E0B; --cta:#3B82F6; --cta2:#2563EB; --bad:#EF4444; --zh:#93C5FD; --mono:ui-monospace,"SFMono-Regular",Consolas,Menlo,monospace; }
+  html.light { --bg:#F1F5F9; --panel:#FFFFFF; --panel2:#E2E8F0; --line:#CBD5E1; --text:#0F172A; --dim:#475569; --accent:#D97706; --cta:#2563EB; --cta2:#1D4ED8; --bad:#DC2626; --zh:#1D4ED8; }
+  body { font-family:"Noto Sans TC","Inter","Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
+  button { border-radius:6px; }
+  input, textarea, select { border-radius:6px; }
+  :focus-visible { outline:1.5px solid var(--cta); outline-offset:1px; }
+  /* 頂部工具列 */
+  #bar { background:var(--panel); border-bottom:1px solid var(--line); }
+  #bar button, #bar .fb { font-size:12px; font-weight:500; }
+  #bar .grp + .grp { border-left-color:var(--line); }
+  #listen { background:var(--cta); border-color:var(--cta); color:#fff; font-weight:600; }
+  #listen:hover { background:var(--cta2); border-color:var(--cta2); color:#fff; }
+  #listen.on { background:var(--bad); border-color:var(--bad); color:#fff; box-shadow:none; }
+  #listen.on::after { content:""; display:inline-block; width:7px; height:7px; margin-left:7px; border-radius:50%; background:#fff; animation:recPulse 1.2s ease-in-out infinite; }
+  @keyframes recPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.35; transform:scale(.7); } }
+  html.light #listen { background:var(--cta); border-color:var(--cta); }
+  html.light #listen:hover { background:var(--cta2); border-color:var(--cta2); }
+  html.light #listen.on { background:var(--bad); border-color:var(--bad); box-shadow:none; }
+  #courseName { font-size:12px; }
+  #moreBtn { --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+  #moreMenu .engRow { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; color:var(--dim); padding:4px 10px 6px; }
+  #moreMenu #engine { font-size:12px; }
+  /* 右上角通知（4 秒後自動消失，錯誤 6 秒；點一下關閉） */
+  #statusRow, #statusRow:has(#status.bad) { height:0 !important; padding:0 !important; border:0 !important; background:none !important; overflow:visible; position:relative; }
+  #status, #status.bad, #status.ok { position:fixed !important; top:62px !important; right:16px !important; left:auto !important; z-index:90; width:auto; max-width:340px !important; max-height:none; padding:8px 12px !important; border-radius:8px !important; font-size:12px !important; line-height:1.45; white-space:normal !important; text-align:left; background:var(--panel2); border:1px solid var(--line); color:var(--text); box-shadow:0 10px 28px rgba(0,0,0,.35); cursor:pointer; transition:opacity .25s, transform .25s; }
+  #status.ok { border-color:color-mix(in srgb, var(--ok) 55%, var(--line)) !important; }
+  #status.bad { background:#2A1215 !important; border-color:#7F1D1D !important; color:#FCA5A5 !important; }
+  html.light #status.bad { background:#FEF2F2 !important; border-color:#FECACA !important; color:#991B1B !important; }
+  #status.gone, #status:empty { opacity:0; transform:translateY(-6px); pointer-events:none; }
+  /* 投影片工具列 */
+  #left { background:var(--bg); }
+  #tools { background:var(--panel); border-color:var(--line); }
+  #tools button.on, html.light #tools button.on { background:var(--cta); border-color:var(--cta); color:#fff; }
+  #tools .tsep { width:1px; align-self:stretch; margin:4px 6px; background:var(--line); }
+  #tClear { color:var(--dim); }
+  #nav:not(.has) #prev, #nav:not(.has) #next { display:none; }
+  #nav:not(.has) #pageInfo { cursor:default; background:none; box-shadow:none; color:var(--dim); font-weight:500; }
+  #pageInfo { font-family:var(--mono); font-size:13px; }
+  #pageIn { width:64px; height:26px; padding:0 6px; border-radius:6px; border:1.5px solid var(--cta); box-shadow:none; font-family:var(--mono); font-size:13px; }
+  #unitSel { width:140px; }
+  #tools #penOpts { gap:8px; }
+  #tools #penOpts .pc { width:16px; height:16px; min-width:16px; padding:0; border-radius:50%; }
+  #tools #penOpts .pc.on { box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--cta); }
+  #empty #capOnly { margin-top:12px; height:32px; padding:0 14px; border:1px solid var(--line); border-radius:8px; color:var(--text); font-size:13px; }
+  #empty #capOnly:hover { border-color:var(--cta); }
+  #empty b { font-size:15px; }
+  /* 字幕卡 */
+  #right { background:var(--panel); }
+  .line { border-radius:8px; }
+  .line .meta, html.light .line .meta { font-family:var(--mono); font-size:11px; color:#64748B; line-height:1.3; }
+  .line .en, .line:last-child .en, html.light .line .en, html.light .line:last-child .en { font-family:inherit; font-style:normal; font-size:13px; line-height:1.55; color:var(--text); }
+  .line .zh, .line:last-child .zh, .line.star .zh, html.light .line .zh, html.light .line:last-child .zh, html.light .line.star .zh { font-size:13px; line-height:1.55; color:var(--zh); }
+  .line:hover { background:var(--panel2); }
+  .line:last-child { background:var(--panel2); }
+  .line.star, .line.star:last-child { background:color-mix(in srgb, var(--accent) 10%, transparent); border-left-color:var(--accent); }
+  .line.star .meta { color:var(--accent) !important; }
+  #capHead { font-size:13px; }
+  #note { background:var(--panel); }
+  #noteRow { position:relative; }
+  #noteSaved { position:absolute; right:56px; bottom:6px; font-size:11px; color:var(--dim); opacity:.7; pointer-events:none; }
+  #interim, #ask, #diag { background:var(--panel); border-color:var(--line); }
+  /* 浮動面板 */
+  #pinPop, .hwBox, #moreMenu, #courseCfg, #selBar { background:var(--panel2); border-color:var(--line); border-radius:10px; }
+  html.light #pinPop, html.light .hwBox, html.light #moreMenu, html.light #courseCfg, html.light #selBar { background:#fff; border-color:var(--line); }
+  #pinPop .ph #popMore, #pinPop .ph #popOk { width:26px; height:26px; padding:0; font-size:16px; line-height:24px; background:transparent; border:1px solid transparent; color:var(--dim); }
+  #pinPop .ph #popMore { margin-left:auto; }
+  #pinPop .ph #popOk { margin-left:2px; }
+  #pinPop .ph #popMore:hover, #pinPop .ph #popOk:hover { background:var(--panel); color:var(--text); border-color:var(--line); }
+  html.light #pinPop .ph #popOk { background:transparent; border-color:transparent; color:var(--dim); }
+  #pinPop .psec { background:transparent; border-color:var(--line); }
+  #secNote, #secAsk, html.light #secNote, html.light #secAsk { border-color:var(--line); }
+  #pinPop .sh { font-size:12px; }
+  #pinPop #askText { height:34px; min-height:34px; resize:none; padding:6px 8px; }
+  #pinPop .askrow #popAsk { height:34px; align-self:auto; }
+  #popAns .qput { height:26px; padding:0 10px; font-size:12px; }
+  #popAns .qdel { height:22px; font-size:11px; color:var(--dim); border:none; }
+  /* 手寫辨識卡 */
+  #hwPad .hwBox { width:460px; max-width:calc(100vw - 32px); padding:12px; border-radius:12px; }
+  #hwPad .hwTitle { font-size:14px; font-weight:600; margin-bottom:6px; }
+  #hwCanvas { height:280px; }
+  #hwPad .pf { display:flex; align-items:center; gap:6px; }
+  #hwPad #hwGo, html.light #hwPad #hwGo { margin-left:auto; background:var(--cta); border-color:var(--cta); color:#fff; }
+  #hwPad #hwGo:hover, html.light #hwPad #hwGo:hover { background:var(--cta2); border-color:var(--cta2); color:#fff; }
+  /* 設定視窗（AI 翻譯和名詞表、手機拍照） */
+  #cfg, #camCfg { position:fixed; z-index:95; top:50%; left:50%; transform:translate(-50%,-50%); width:560px; max-width:calc(100vw - 32px); max-height:calc(100vh - 48px); overflow:auto; border:1px solid var(--line) !important; border-radius:12px; background:#181C24 !important; box-shadow:0 0 0 100vmax rgba(3,5,10,.55), 0 24px 60px rgba(0,0,0,.5); padding:16px 18px !important; }
+  html.light #cfg, html.light #camCfg { background:#fff !important; box-shadow:0 0 0 100vmax rgba(15,23,42,.35), 0 24px 60px rgba(15,23,42,.25); }
+  #cfg .mHead, #camCfg .mHead { flex-basis:100%; display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; font-size:15px; }
+  .mClose { width:28px; height:28px; padding:0; font-size:18px; line-height:26px; color:var(--dim); }
+  #fbIn, #glossIn { font-family:var(--mono); font-size:12px; background:#0F131A; padding:12px; border-radius:8px; }
+  html.light #fbIn, html.light #glossIn { background:#F8FAFC; }
+  #keyIn { width:100%; max-width:340px; }
+  #ptrType { display:none !important; }
+  /* 開著選單或便條時不顯示通知，免得擋住 */
+  body:has(#moreMenu:not([hidden])) #status, body:has(#courseCfg:not([hidden])) #status { opacity:0 !important; pointer-events:none; }
   @media (prefers-reduced-motion:reduce) { .pin { transition:none; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
@@ -637,24 +732,25 @@
 <div id="bar" role="toolbar" aria-label="主要工具列">
   <span class="grp main"><button id="listen">開始聽</button><button id="langBtn" title="講師換語言時按一下。中文會直接顯示成字幕，不翻譯。">聽：英文</button><span id="meterBox" title="麥克風收到的音量">🎚 <span id="meter"><span id="meterFill"></span></span></span></span>
   <span class="grp"><label id="fileBtn" title="選擇這堂課的投影片 PDF"><input type="file" id="file" accept="application/pdf"><span class="fb">載入 PDF</span><span id="fileName"></span></label></span>
-  <span class="grp"><button id="courseBtn" title="一門課一個檔，含投影片和所有筆記，自動儲存" aria-haspopup="true">檔案</button><span id="courseName" title="目前的課程檔">未儲存</span></span>
-  <span class="grp"><button id="bkBtn" hidden></button><button id="export">匯出筆記</button><button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button><span id="bkStat"></span></span>
-  <span class="grp"><button id="redoBtn" hidden title="斷網或 AI 失敗時沒翻好的句子，按一下重新翻譯"></button><span id="engine"></span></span>
+  <span class="grp"><button id="courseBtn" title="一門課一個檔，含投影片和所有筆記，自動儲存" aria-haspopup="true">檔案</button><span id="courseName" title="目前的課程檔">未儲存</span><button id="bkBtn" hidden></button><button id="export" title="把筆記、便條和字幕匯出成網頁檔">匯出</button><span id="bkStat"></span></span>
+  <span class="grp"><button id="redoBtn" hidden title="斷網或 AI 失敗時沒翻好的句子，按一下重新翻譯"></button></span>
 
   <span class="grp end">
-    <button id="moreBtn" title="設定、AI 翻譯、清除紀錄" aria-haspopup="true">更多</button>
+    <button id="popBtn" title="把投影片拆成獨立視窗，可以拖到 iPad 延伸螢幕上手寫">獨立視窗</button><button id="camBtn" title="用手機拍實作照片，自動放進目前這一頁的筆記">手機拍照</button>
+    <button id="moreBtn" title="設定" aria-haspopup="true">設定</button>
     <div id="moreMenu" hidden>
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label><label title="切換白底（淺色）和深色畫面"><input type="checkbox" id="themeLight"> 白底畫面</label><label title="顯示語音辨識的技術資訊，有問題時才需要打開"><input type="checkbox" id="showDiag"> 顯示診斷資訊</label></span>
       <div class="sep"></div>
+      <div class="engRow">目前翻譯方式<span id="engine"></span></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 69</span>
+      <span id="ver">版本 70</span>
     </div>
   </span>
 </div>
 <div id="statusRow"><span id="status">尚未開始</span></div>
 
-<div id="cfg" hidden>
+<div id="cfg" hidden role="dialog" aria-label="AI 翻譯和名詞表"><div class="mHead"><b>AI 翻譯和名詞表</b><button class="mClose" data-close="cfg" aria-label="關閉">×</button></div>
   <span>AI 金鑰</span>
   <input id="keyIn" type="password" placeholder="貼上 API 金鑰（只存在這台電腦）">
   <span>模型</span>
@@ -671,7 +767,7 @@
   </div>
 </div>
 
-<div id="camCfg" hidden>
+<div id="camCfg" hidden role="dialog" aria-label="手機拍照"><div class="mHead"><b>手機拍照</b><button class="mClose" data-close="camCfg" aria-label="關閉">×</button></div>
   <div class="cfgrow">
     <div class="hint">貼上 Firebase 的 firebaseConfig</div>
     <textarea id="fbIn" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", appId: "..." };'></textarea>
@@ -737,19 +833,19 @@
       </span>
       <button id="tErase" title="在筆跡上劃過，擦掉整筆">橡皮擦</button>
       <button id="tUndo">復原</button>
-      <button id="tClear">清除本頁筆跡</button>
+      <span class="tsep"></span><button id="tClear" title="清除這一頁的所有筆跡">清除筆跡</button>
       <label id="penOnlyBox" title="勾選後，手指和手掌碰到投影片不會留下筆跡"><input type="checkbox" id="penOnly"> 只有筆尖能畫</label>
       <span id="toolHint"></span>
     </div>
     </div>
     <div id="slideWrap">
-      <div id="empty"><b>拖曳 PDF 到這裡，或按「載入 PDF」</b><br><span class="sub">沒有投影片也能直接按「開始聽」</span></div>
+      <div id="empty"><b>拖曳 PDF 到這裡，或按「載入 PDF」</b><br><button id="capOnly" type="button">只用字幕</button></div>
       <div id="slideBox" hidden><canvas id="slide"></canvas><canvas id="ink"></canvas><canvas id="inkPred"></canvas><div id="txtLayer" class="textLayer"></div><div id="selBar" hidden><button id="selAsk">用這段問 AI</button><button id="selPin">釘成便條</button></div><div id="pinLayer"></div></div>
     </div>
     <div id="hits"></div>
     <div id="photos"></div>
     <input type="file" id="photoFile" accept="image/*" multiple hidden>
-    <div id="noteRow"><textarea id="note" placeholder="本頁筆記"></textarea><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
+    <div id="noteRow"><textarea id="note" placeholder="本頁筆記"></textarea><span id="noteSaved">已自動儲存</span><button class="hwBtn" data-for="note" title="用手寫輸入，AI 會轉成文字"></button></div>
     <div id="photoView" hidden>
       <div id="pvLeft"><div id="pvBox"><img id="pvImg" alt="實作照片"><canvas id="pvInk"></canvas></div></div>
       <div id="pvRight">
@@ -779,15 +875,15 @@
     </div>
     <div id="hwToast" hidden>手寫辨識中…</div>
     <div id="pinPop" hidden>
-      <div class="ph"><span class="num" id="popNum"></span><span class="ttl" title="拖曳這一列可移動，拉右下角可調大小">便條</span><button id="popOk">完成</button></div>
+      <div class="ph"><span class="num" id="popNum"></span><span class="ttl" title="拖曳這一列可移動，拉右下角可調大小">便條</span><button id="popMore" title="更多動作" aria-label="更多動作">⋯</button><button id="popOk" title="完成（Esc）" aria-label="完成">×</button></div>
       <section class="psec" id="secNote">
-        <div class="sh"><b>筆記</b><span class="hint">會匯出</span></div>
+        <div class="sh"><b>筆記</b></div>
         <textarea id="popText" placeholder="寫下這裡的重點"></textarea>
         <div id="popFigs" hidden></div>
-        <div class="pf"><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popDel" title="刪除整張便條，包括筆記和 AI 問答">刪除便條</button></div>
+        <div class="pf" id="popActs" hidden><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popDel" title="刪除整張便條，包括筆記和 AI 問答">刪除便條</button></div>
       </section>
       <section class="psec" id="secAsk">
-        <div class="sh"><b>問 AI</b><span class="hint">不會匯出</span></div>
+        <div class="sh"><b>問 AI</b></div>
         <div id="popAns" hidden></div>
         <div class="askrow"><textarea id="askText" rows="2" placeholder="想問什麼？空白直接按，AI 會說明這一頁的重點"></textarea><button id="popAsk" title="按 Enter 也可以送出；Shift＋Enter 換行">問 AI</button></div>
       </section>
@@ -795,7 +891,7 @@
     </div>
     <div id="hwPad" hidden>
       <div class="hwBox">
-        <div class="hint">在下方手寫</div>
+        <div class="hwTitle">手寫辨識</div>
         <canvas id="hwCanvas"></canvas>
         <div class="pf"><button id="hwCancel">取消</button><button id="hwUndo">復原</button><button id="hwClear">清除</button><span id="hwStatus" class="hint"></span><button id="hwGo">辨識並填入</button></div>
       </div>
@@ -827,7 +923,7 @@
 <script>
 let slideDoc = null, slideWin = null;   // 投影片拆到獨立視窗時，那個視窗和它的文件
 const $ = id => document.getElementById(id) || (slideDoc ? slideDoc.getElementById(id) : null);
-const setStatus = (msg, cls) => { $("status").textContent = msg; $("status").title = cls === "bad" ? "點一下關閉這則訊息" : msg; $("status").className = cls || ""; };
+let setStatus = (msg, cls) => { $("status").textContent = msg; $("status").title = cls === "bad" ? "點一下關閉這則訊息" : msg; $("status").className = cls || ""; };
 let curEngine = "";
 const setEngine = name => { curEngine = name; $("engine").textContent = "翻譯：" + name; $("engine").title = name === "AI" ? "AI 金鑰已設定，用 AI 翻譯" : name === "一般" ? "還沒設定 AI 金鑰，用一般翻譯" : "目前用的翻譯方式"; };
 
@@ -1035,7 +1131,7 @@ async function loadPdfFile(f) {
     await loadUnits();
     $("empty").hidden = true; $("slideBox").hidden = false;
     await showPage(1);
-    curFile = f; try { localStorage.setItem("ch_lastDoc", f.name); } catch (e) {} $("fileName").textContent = f.name; $("fileName").title = f.name; markDirty();
+    $("nav").classList.add("has"); curFile = f; try { localStorage.setItem("ch_lastDoc", f.name); } catch (e) {} $("fileName").textContent = f.name; $("fileName").title = f.name; markDirty();
     setStatus("投影片已載入，共 " + pdf.numPages + " 頁", "ok");
     return true;
   } catch (err) {
@@ -1110,6 +1206,23 @@ $("pageIn").addEventListener("keydown", e => {
 });
 $("pageIn").addEventListener("blur", () => closePageIn(true));
 
+
+// ---------- v70：Gemini 第二輪建議（提示改成右上角通知、便條「⋯」、只用字幕、設定視窗） ----------
+let toastT = 0;
+const _setStatus0 = setStatus;
+setStatus = (msg, cls) => {
+  _setStatus0(msg, cls);
+  const st = $("status"); clearTimeout(toastT);
+  st.classList.remove("gone");
+  if (!msg || /^聆聽中/.test(msg)) { st.classList.add("gone"); return; }   // 聆聽中看「停止」按鈕上的紅點就好，不另外跳通知
+  toastT = setTimeout(() => st.classList.add("gone"), cls === "bad" ? 6000 : 4000);
+};
+$("status").classList.add("gone");
+$("popMore").onclick = () => { $("popActs").hidden = !$("popActs").hidden; };
+$("capOnly").onclick = () => { if (!listening) $("listen").click(); };
+document.querySelectorAll(".mClose").forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
+$("cfgBtn").addEventListener("click", () => { $("moreMenu").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("cfg").hidden = true; $("camCfg").hidden = true; } });
 // ---------- 把 PDF 拖進投影片區就能載入 ----------
 ["dragover", "drop"].forEach(ev => $("left").addEventListener(ev, e => {
   const f = e.dataTransfer && [...(e.dataTransfer.items || [])].find(i => i.kind === "file");
@@ -1275,7 +1388,7 @@ function openPop(i) {
   const marks = $("pinLayer").querySelectorAll(".pin"), m = marks[i]; if (!m) return;
   closePop(); popIdx = i; m.classList.add("sel");
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
-  drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]);
+  drawPinAnswers(a.pins[i]); drawNoteFigs(a.pins[i]); $("popActs").hidden = true;
   if (!pinAsking) $("askText").value = "";
   const pop = $("pinPop"); applyPopSize(); pop.hidden = false;
   const r = m.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -1337,13 +1450,13 @@ function drawPinAnswers(pin) {
     }
     if (x.svg) {
       const row = doc.createElement("div"); row.className = "qacts";
-      const toNote = doc.createElement("button"); toNote.className = "qput"; toNote.textContent = "放進筆記";
+      const toNote = doc.createElement("button"); toNote.className = "qput"; toNote.textContent = "＋筆記"; toNote.title = "把這張圖放進便條的筆記";
       toNote.onclick = () => { (pin.figs = pin.figs || []); if (!pin.figs.includes(x.svg)) pin.figs.push(x.svg); saveA(); drawNoteFigs(pin); setStatus("圖已放進筆記，匯出時會一起出現", "ok"); };
-      const toSlide = doc.createElement("button"); toSlide.className = "qput"; toSlide.textContent = "貼到投影片上";
+      const toSlide = doc.createElement("button"); toSlide.className = "qput"; toSlide.textContent = "＋投影片"; toSlide.title = "把這張圖貼到投影片上";
       toSlide.onclick = () => putFigOnSlide(x.svg);
       row.append(toNote, toSlide); d.append(row);
     }
-    const del = doc.createElement("button"); del.className = "qdel"; del.textContent = "刪除這則回答";
+    const del = doc.createElement("button"); del.className = "qdel"; del.textContent = "刪除"; del.title = "刪除這則回答";
     del.onclick = () => { pin.qa.splice(k, 1); saveA(); drawPinAnswers(pin); };
     d.append(del);
     box.append(d);
@@ -2071,7 +2184,7 @@ function drawLine(l, i) {
   d.className = "line" + (l.star ? " star" : "");
   d.title = "點一下標成重點";
   const meta = document.createElement("div"); meta.className = "meta";
-  meta.title = l.why || ""; meta.textContent = l.t + (l.page ? "　第 " + l.page + " 頁" : "") + (l.eng ? "　" + l.eng : "") + "" + (l.redo ? "　待補翻" : "") + (l.star ? "　★ 重點" : "");
+  meta.title = [l.eng, l.why].filter(Boolean).join("：") || ""; meta.textContent = (l.star ? "★ " : "") + l.t + (l.page ? " · P." + l.page : "") + (l.redo ? " · 待補翻" : "");
   const en = document.createElement("div"); en.className = "en";
   // 講師講中文的段落沒有英文原句；如果 AI 校正過，就把原始辨識放在這裡方便對照
   en.textContent = l.en || ((l.src === "zh" && l.fixed && l.raw && l.raw !== l.zh) ? "原始辨識：" + l.raw : "");
@@ -2506,7 +2619,7 @@ async function courseNew() {
   log = []; notes = {}; annots = {}; save(); saveA(); redrawAll(); $("note").value = ""; $("hits").textContent = "";
   photos = []; try { await idbClear(); } catch (e) {} drawPhotos();
   pdf = null; curFile = null; curDoc = ""; page = 0; units = []; $("unitSel").hidden = true;
-  $("slideBox").hidden = true; $("empty").hidden = false; $("pageInfo").textContent = "尚未載入投影片"; $("fileName").textContent = "";
+  $("slideBox").hidden = true; $("empty").hidden = false; $("pageInfo").textContent = "尚未載入投影片"; $("fileName").textContent = ""; $("nav").classList.remove("has");
   courseH = null; coursePdfLen = -1; coursePdfName = ""; courseDirty = false; courseLast = 0; courseErr = ""; $("cResume").hidden = true;
   try { localStorage.removeItem("ch_courseName"); } catch (e) {}
   bkDirty = false; updateRedo(); courseShow();
