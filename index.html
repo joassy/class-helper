@@ -391,6 +391,19 @@
   #bar > .grp #clear { font-size:13px; padding:5px 10px; border-color:#5a3232; }
   #bar:has(#listen.on) .grp:has(> #clear) { display:none; }
   #bar:not(:has(#listen.on)) #meterBox { display:none; }      /* 沒在聽時音量條沒有用，把位置讓給「清除紀錄」 */
+  /* ---------- 版本 55：便條的「問 AI」 ---------- */
+  #popAsk { border-color:#235a52; color:var(--ok); --ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900z'/%3E%3Cpath d='M19 15l.800 2.200L22 18l-2.200.800L19 21l-.800-2.200L16 18l2.200-.800z'/%3E%3C/svg%3E"); }
+  #popAsk::before { content:""; display:inline-block; width:1.1em; height:1.1em; margin-right:.4em; vertical-align:-.19em; background:currentColor; -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
+  #popAsk:hover { background:#17483f; border-color:var(--ok); color:#fff; }
+  #popAsk:disabled { opacity:.7; cursor:wait; }
+  #popAns { max-height:45vh; overflow:auto; margin-top:6px; display:flex; flex-direction:column; gap:8px; }
+  #popAns[hidden] { display:none; }
+  #popAns .qa { border-left:2px solid var(--ok); background:#161c29; border-radius:8px; padding:7px 10px; }
+  #popAns .q { font-size:12px; color:var(--dim); margin-bottom:3px; }
+  #popAns .a { font-size:14px; line-height:1.55; white-space:pre-wrap; color:var(--text); }
+  #popAns img { display:block; width:100%; max-width:560px; margin-top:8px; border-radius:6px; background:#fff; cursor:zoom-in; }
+  #popAns .qdel { font-size:11px; padding:1px 6px; margin-top:4px; color:var(--dim); }
+  #pinPop { max-height:calc(100vh - 16px); overflow:auto; }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
@@ -408,7 +421,7 @@
       <span class="opts"><label><input type="checkbox" id="follow"> 自動對頁</label><label><input type="checkbox" id="autoscroll" checked> 字幕自動捲到最新</label><label title="用筆電本機的語音辨識，聲音不會傳到 Google。這台電腦不支援時會自動改用雲端。"><input type="checkbox" id="localSR" checked> 本機語音辨識</label></span>
       <div class="sep"></div>
       <button id="cfgBtn">AI 翻譯和名詞表</button>
-      <span id="ver">版本 54</span>
+      <span id="ver">版本 55</span>
     </div>
   </span>
 </div>
@@ -529,8 +542,9 @@
     <div id="hwToast" hidden>手寫辨識中…</div>
     <div id="pinPop" hidden>
       <div class="ph"><span class="num" id="popNum"></span><span class="hint">便條（可拖曳圖釘移動位置）</span></div>
-      <textarea id="popText" placeholder="便條內容"></textarea>
-      <div class="pf"><button id="popDel">刪除</button><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popOk">完成</button></div>
+      <textarea id="popText" placeholder="便條內容，或寫下想問 AI 的問題"></textarea>
+      <div id="popAns" hidden></div>
+      <div class="pf"><button id="popDel">刪除</button><button class="hwBtn" data-for="popText" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="popAsk" title="把便條上寫的問題交給 AI 回答，答案會接在便條下面。便條空白時，AI 會說明這一頁的重點。">問 AI</button><button id="popOk">完成</button></div>
     </div>
     <div id="hwPad" hidden>
       <div class="hwBox">
@@ -886,6 +900,7 @@ function openPop(i) {
   const marks = $("pinLayer").children, m = marks[i]; if (!m) return;
   closePop(); popIdx = i; m.classList.add("sel");
   $("popNum").textContent = i + 1; $("popText").value = a.pins[i].text || "";
+  drawPinAnswers(a.pins[i]);
   const pop = $("pinPop"); pop.hidden = false;
   const r = m.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let x = r.right + 8, y = r.top - 10;
@@ -903,6 +918,87 @@ $("popText").addEventListener("input", () => {
   const m = $("pinLayer").children[popIdx]; if (m) m.title = $("popText").value;
 });
 $("popOk").onclick = closePop;
+
+// ---------- 便條「問 AI」：用最強的模型回答便條上的問題，需要時附一張示意圖 ----------
+const PIN_AI_MODEL = "claude-opus-5-5";   // 便條問答用最聰明的模型；回答比較慢（約半分鐘），但比較準
+const SYS_PINAI = "你是消防與災害應變無線通訊課程的資深助教，熟悉 MANET、無線電、HF／VHF／UHF、衛星通訊、ATAK、PACE 通信備援規劃與事件指揮系統。學員在投影片上貼了一張便條，便條內容就是學員的問題。\n回答原則：\n1. 精準優先：先用一兩句話直接回答問題本身，再補充最多 5 點，每點一行，用「・」開頭。全部文字不超過 250 字。\n2. 有根據：講師字幕裡有講到的，以講師說的為準。講師沒講、是你自己的專業知識，那一點開頭寫「（補充）」。不確定的事直接說不確定，絕對不要編造數字、規格、型號或法規名稱。\n3. 用台灣繁體中文，專有名詞用名詞表的說法，第一次出現時可寫成「中文（英文）」。\n4. 不要用 Markdown 標題、粗體或表格。\n畫圖：如果一張圖能讓答案更清楚（例如網路拓撲、訊號路徑、中繼與閘道的位置、通信分層、PACE 切換順序、流程），就在文字回答後面附一張示意圖，用 ```svg 開頭、``` 結尾的程式碼區塊，內容是一個完整的 SVG。SVG 規格：viewBox=\"0 0 640 360\"，白色背景（第一個元素畫一個填滿的白色矩形），文字用 font-family=\"Microsoft JhengHei, PingFang TC, sans-serif\"、大小 14 到 18，標籤用繁體中文，線條清楚、元素不要重疊、文字不要超出邊界，不要用外部圖片、字型或腳本。圖要準確反映你的文字回答，不要畫和答案無關的裝飾。不需要圖時就不要附。";
+let pinAsking = false;
+async function askPinAI(system, user) {
+  const tries = [[PIN_AI_MODEL, { maxTokens: 16000, effort: "high" }], [HW_MODEL, { maxTokens: 12000, effort: "medium" }], [null, { maxTokens: 8000 }]];
+  let last;
+  for (const [m, o] of tries) {
+    try { return await callAI(system, user, null, m, o); }
+    catch (e) {
+      last = e; const msg = String(e && e.message);
+      if (e && e.status === 400 && /effort|output_config/i.test(msg)) { try { return await callAI(system, user, null, m, { maxTokens: o.maxTokens }); } catch (e2) { last = e2; } }
+      if (!/model|not.?found|404|permission|effort|output_config/i.test(String(last && last.message))) throw last;   // 不是模型用不了的問題（例如斷網）就不要換模型重試
+    }
+  }
+  throw last;
+}
+// 把 AI 的回答拆成文字和 SVG 圖
+function splitAnswer(out) {
+  let svg = "";
+  const m = out.match(/```svg\s*([\s\S]*?)```/i) || out.match(/(<svg[\s\S]*?<\/svg>)/i);
+  if (m) { const c = m[1].trim(); if (/^<svg[\s>]/i.test(c) && /<\/svg>\s*$/i.test(c)) svg = c; out = out.replace(m[0], ""); }
+  return { a: out.replace(/\n{3,}/g, "\n\n").trim(), svg: svg };
+}
+// SVG 一律用 <img> 顯示：圖片裡的程式碼不會執行，比較安全
+const svgSrc = svg => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+function drawPinAnswers(pin) {
+  const box = $("popAns"); if (!box) return;
+  const doc = box.ownerDocument; box.textContent = "";
+  const qa = (pin && pin.qa) || [];
+  box.hidden = !qa.length;
+  qa.forEach((x, k) => {
+    const d = doc.createElement("div"); d.className = "qa";
+    const q = doc.createElement("div"); q.className = "q"; q.textContent = "問：" + x.q; d.append(q);
+    const t = doc.createElement("div"); t.className = "a"; t.textContent = x.a; d.append(t);
+    if (x.svg) {
+      const im = doc.createElement("img"); im.src = svgSrc(x.svg); im.alt = "AI 畫的示意圖"; im.title = "點一下在新視窗放大";
+      im.onclick = () => { const w = (doc.defaultView || window).open(""); if (w) { w.document.title = "AI 示意圖"; const i2 = w.document.createElement("img"); i2.src = im.src; i2.style.cssText = "max-width:100%;background:#fff"; w.document.body.style.margin = "0"; w.document.body.append(i2); } };
+      d.append(im);
+    }
+    const del = doc.createElement("button"); del.className = "qdel"; del.textContent = "刪除這則回答";
+    del.onclick = () => { pin.qa.splice(k, 1); saveA(); drawPinAnswers(pin); };
+    d.append(del);
+    box.append(d);
+  });
+  if (qa.length) box.scrollTop = box.scrollHeight;
+}
+$("popAsk").onclick = async () => {
+  if (pinAsking) return;
+  if (!aiKey) return setStatus("要先設定 AI 金鑰才能問 AI：按「更多」→「AI 翻譯和名詞表」", "bad");
+  const k = pk(page), a = annots[k], pin = a && a.pins[popIdx];
+  if (!pin) return;
+  let q = ($("popText").value || "").trim();
+  if (!q) { q = "這一頁在講什麼？請用簡單的中文說明重點。"; pin.text = q; $("popText").value = q; saveA(); }
+  // 講師在這一頁講的話（最多 20 段）；這一頁講得少，就補最近講的話
+  const here = log.filter(l => l.doc === curDoc && l.page === page);
+  const lines = (here.length >= 5 ? here : log).slice(-20);
+  const cap = lines.map(l => (l.en ? "英文：" + l.en + "\n" : "") + (l.zh ? "中文：" + l.zh : "")).join("\n");
+  const prev = (pin.qa || []).slice(-2).map(x => "之前問過：" + x.q + "\n之前的回答：" + x.a).join("\n\n");
+  const user = buildCtx({ slide: pageText[page] || "" })
+    + (pin.en ? "這張便條是從這句字幕釘上來的：" + pin.en + "\n\n" : "")
+    + "講師在這一頁講的話（語音辨識，可能有錯字）：\n" + (cap || "（還沒有字幕）") + "\n\n"
+    + (prev ? prev + "\n\n" : "")
+    + "學員這次的問題：\n" + q;
+  pinAsking = true; $("popAsk").disabled = true; $("popAsk").textContent = "AI 思考中…";
+  setStatus("AI 正在回答便條上的問題（約需半分鐘）…", "ok");
+  try {
+    const r = splitAnswer(await askPinAI(SYS_PINAI, user));
+    if (!r.a && !r.svg) throw new Error("AI 沒有回答內容");
+    (pin.qa = pin.qa || []).push({ q: q, a: r.a, svg: r.svg, t: Date.now() });
+    saveA();
+    const a2 = annots[pk(page)];
+    if (a2 && a2.pins[popIdx] === pin) drawPinAnswers(pin);
+    setStatus("AI 已回答" + (r.svg ? "，附了一張示意圖" : "") + "：在便條下面", "ok");
+  } catch (e) {
+    setStatus("問 AI 沒有成功：" + ((e && e.message) || e) + "。請確認網路後再按一次。", "bad");
+  } finally {
+    pinAsking = false; $("popAsk").disabled = false; $("popAsk").textContent = "問 AI";
+  }
+};
 $("popDel").onclick = () => { const a = annots[pk(page)]; if (a && a.pins[popIdx]) { a.pins.splice(popIdx, 1); saveA(); redrawAnnots(); } };
 $("popText").addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
 function popOutside(e) {
@@ -2038,7 +2134,7 @@ $("export").onclick = async () => {
     ".note{white-space:pre-wrap;background:#f3f6fa;border-radius:6px;padding:8px 10px;margin:6px 0}" +
     ".lbl{font-size:12px;color:#667;margin-top:8px}.star{background:#fff3c4;border-left:4px solid #e0a800;border-radius:4px;padding:6px 10px;margin:6px 0}" +
     ".pinrow{display:flex;gap:8px;margin:5px 0;align-items:flex-start}.pn{flex:0 0 22px;height:22px;border-radius:50%;background:#e53935;color:#fff;font:bold 12px/22px sans-serif;text-align:center;margin-top:2px}" +
-    ".pt{white-space:pre-wrap}.zh{font-size:16px}.en{font-size:13px;color:#667}.row{padding:5px 10px;margin:3px 0;border-left:4px solid transparent;break-inside:avoid}" +
+    ".qa{margin:6px 0 0;padding:6px 8px;border-left:3px solid #2aa893;background:#f2faf8}.aisvg{max-width:520px;width:100%;margin-top:6px;border:1px solid #ccd}.pt{white-space:pre-wrap}.zh{font-size:16px}.en{font-size:13px;color:#667}.row{padding:5px 10px;margin:3px 0;border-left:4px solid transparent;break-inside:avoid}" +
     ".row.star{margin:6px 0}.t{font-size:11px;color:#99a}@media print{body{margin:0}}" +
     "</style></head><body>";
   h += "<h1>上課筆記</h1><div class='sum'>" + day + "　" + $("ver").textContent + "　共 " + log.length + " 段字幕，" + stars + " 句重點</div>";
@@ -2051,7 +2147,7 @@ $("export").onclick = async () => {
     if (sec.img) h += "<img src='" + sec.img + "' alt='投影片第 " + sec.page + " 頁'>";
     if (a.pins && a.pins.length) {
       h += "<div class='lbl'>投影片上的便條</div>";
-      a.pins.forEach((p, i) => { h += "<div class='pinrow'><div class='pn'>" + (i + 1) + "</div><div><div class='pt'>" + esc(p.text) + "</div>" + (p.en ? "<div class='en'>" + esc(p.en) + "</div>" : "") + "</div></div>"; });
+      a.pins.forEach((p, i) => { h += "<div class='pinrow'><div class='pn'>" + (i + 1) + "</div><div><div class='pt'>" + esc(p.text) + "</div>" + (p.en ? "<div class='en'>" + esc(p.en) + "</div>" : "") + (p.qa || []).map(x => "<div class='qa'><div class='en'>問：" + esc(x.q) + "</div><div class='pt'>AI：" + esc(x.a) + "</div>" + (x.svg ? "<img class='aisvg' src='" + svgSrc(x.svg) + "' alt='AI 示意圖'>" : "") + "</div>").join("") + "</div></div>"; });
     }
     const phs = photos.filter(ph => ph.k === sec.key);
     if (phs.length) {
