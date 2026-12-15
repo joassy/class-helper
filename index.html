@@ -889,7 +889,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 83</span>
+      <span id="ver">版本 84</span>
     </div>
   </span>
 </div>
@@ -2663,7 +2663,15 @@ async function doBackup(why) {
     } else {
       const name = "上課備份-" + ymd(d) + ".json";
       // 先把目前那一份另存成「上一份」，再寫新的
-      try { const old = await (await bkDir.getFileHandle(name)).getFile(); if (old.size > 2) await bkWrite("上課備份-" + ymd(d) + "-上一份.json", old); } catch (e) {}
+      try {
+        const old = await (await bkDir.getFileHandle(name)).getFile();
+        if (old.size > 2) {
+          // 舊的那份內容比較多（例如清空後又重新開始）：永久留一份，不會再被覆蓋
+          let more = false;
+          try { const o = JSON.parse(await old.text()); more = (Array.isArray(o.log) ? o.log.length : 0) > log.length || pinCount(o.annots) > pinCount(annots); } catch (e) {}
+          await bkWrite("上課備份-" + ymd(d) + (more ? "-保留-" + hm(d).replace(":", "") : "-上一份") + ".json", old);
+        }
+      } catch (e) {}
       await bkWrite(name, blob);
       await bkCopyPdf();
       bkDirty = false;
@@ -2926,6 +2934,7 @@ async function courseNew() {
   catch (e) { return; }
   if (courseH && h.name === courseH.name && !confirm("「" + h.name + "」是目前的課程檔，開新課程會把它清空。要繼續嗎？")) return;
   if (!(await courseOverwriteOk(h, true))) return;
+  await doBackup("clear");   // 清空前另存一份到備份資料夾
   log = []; notes = {}; annots = {}; noteTags = {}; save(); saveA(); redrawAll(); $("note").value = ""; $("hits").textContent = "";
   photos = []; try { await idbClear(); } catch (e) {} drawPhotos(); drawNoteTags();
   pdf = null; curFile = null; curDoc = ""; page = 0; units = []; $("unitSel").hidden = true;
