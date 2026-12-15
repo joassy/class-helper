@@ -886,7 +886,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 81</span>
+      <span id="ver">版本 82</span>
     </div>
   </span>
 </div>
@@ -944,7 +944,7 @@
 
 <div id="courseCfg" hidden role="menu">
   <button id="cResume" hidden></button>
-  <button id="cNew" role="menuitem">新課程</button>
+  <button id="cNew" role="menuitem">新課程…</button>
   <button id="cOpen" role="menuitem">開啟…<kbd>Ctrl+O</kbd></button>
   <button id="cSave" role="menuitem">儲存<kbd>Ctrl+S</kbd></button>
   <button id="cSaveAs" role="menuitem">另存新檔…</button>
@@ -2842,12 +2842,13 @@ async function courseSave() {
 }
 // 存到一個已經有內容的課程檔時，若檔案裡的字幕或便條比畫面上多，先確認，避免把上課內容蓋掉
 const pinCount = a => Object.values(a || {}).reduce((s, v) => s + ((v && v.pins) || []).length, 0);
-async function courseOverwriteOk(h) {
+async function courseOverwriteOk(h, fresh) {
   try {
     const f = await h.getFile(); if (f.size < CN_HEAD) return true;
     const head = await f.slice(0, CN_HEAD).text(); if (!head.startsWith(CN_MAGIC)) return true;
     const o = JSON.parse(await f.slice(CN_HEAD + (parseInt(head.slice(8, 20), 10) || 0)).text());
     const fl = Array.isArray(o.log) ? o.log.length : 0, fp = pinCount(o.annots);
+    if (fresh) return (!fl && !fp) || confirm("「" + h.name + "」裡已經有 " + fl + " 句字幕、" + fp + " 張便條。\n開新課程會把它清空，內容會不見。\n\n要覆蓋嗎？（想保留請按取消，換一個檔名）");
     if (fl <= log.length && fp <= pinCount(annots)) return true;
     return confirm("「" + h.name + "」裡已經有 " + fl + " 句字幕、" + fp + " 張便條，比目前畫面上的多（" + log.length + " 句、" + pinCount(annots) + " 張）。\n覆蓋後檔案裡的內容會不見。\n\n要覆蓋嗎？（想保留請按取消，改用「開啟」）");
   } catch (e) { return true; }
@@ -2902,15 +2903,23 @@ async function courseOpen() {
 async function courseNew() {
   if (courseH && courseDirty) await courseWrite(false);
   const unsaved = !courseH && (log.length || Object.keys(annots).length || Object.keys(notes).length || photos.length);
-  if (!confirm(unsaved ? "目前的內容還沒存成課程檔，開新課程後會清掉。要繼續嗎？\n（想保留的話，先按取消，再按「另存新檔」）" : "要開始新課程嗎？目前的課程已存在「" + (courseH ? courseH.name : "") + "」，畫面會清空。")) return;
+  if (unsaved && !confirm("目前的內容還沒存成課程檔，開新課程後會清掉。要繼續嗎？\n（想保留的話，先按取消，再按「另存新檔」）")) return;
+  // 新課程一開始就選好存放位置，之後自動存檔
+  if (!CN_OK) return setStatus("這個瀏覽器不支援課程檔，請用電腦版 Chrome", "bad");
+  let h;
+  try { h = await window.showSaveFilePicker({ suggestedName: "新課程-" + new Date().toISOString().slice(0, 10) + ".classnote", id: "classnote", types: [{ description: "上課小幫手課程檔", accept: { "application/x-classnote": [".classnote"] } }] }); }
+  catch (e) { return; }
+  if (courseH && h.name === courseH.name && !confirm("「" + h.name + "」是目前的課程檔，開新課程會把它清空。要繼續嗎？")) return;
+  if (!(await courseOverwriteOk(h, true))) return;
   log = []; notes = {}; annots = {}; noteTags = {}; save(); saveA(); redrawAll(); $("note").value = ""; $("hits").textContent = "";
   photos = []; try { await idbClear(); } catch (e) {} drawPhotos(); drawNoteTags();
   pdf = null; curFile = null; curDoc = ""; page = 0; units = []; $("unitSel").hidden = true;
   $("slideBox").hidden = true; $("empty").hidden = false; $("pageInfo").textContent = "尚未載入投影片"; $("fileName").textContent = ""; $("nav").classList.remove("has");
-  courseH = null; coursePdfLen = -1; coursePdfName = ""; courseDirty = false; courseLast = 0; courseErr = ""; $("cResume").hidden = true;
-  try { localStorage.removeItem("ch_courseName"); } catch (e) {}
-  bkDirty = false; updateRedo(); courseShow();
-  setStatus("新課程", "ok");
+  courseH = h; coursePdfLen = -1; coursePdfName = ""; courseDirty = false; courseLast = 0; courseErr = ""; $("cResume").hidden = true;
+  try { localStorage.setItem("ch_courseName", h.name); } catch (e) {}
+  bkDirty = false; updateRedo();
+  if (await courseWrite(true)) setStatus("新課程已建立：" + h.name.replace(/\.classnote$/i, ""), "ok");
+  courseShow();
 }
 function courseMenu(open) {
   const m = $("courseCfg");
