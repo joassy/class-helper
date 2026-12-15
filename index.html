@@ -886,7 +886,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 78</span>
+      <span id="ver">版本 79</span>
     </div>
   </span>
 </div>
@@ -918,7 +918,7 @@
   <button id="cfgSave">儲存</button>
   <span class="hint">留空使用預設翻譯</span>
   <div class="cfgrow">
-    <label><input type="checkbox" id="sendSlide"> 把當頁投影片文字也傳給 AI 參考（教材不能外流時請不要勾）</label>
+    <label><input type="checkbox" id="sendSlide"> 字幕翻譯也參考當頁投影片文字（便條「問 AI」一律會附上當頁內容）</label>
   </div>
   <div class="cfgrow">
     <div class="hint">自訂詞彙（每行一組：英文 = 中文；加 * 顯示「中文（英文）」）</div>
@@ -1232,7 +1232,7 @@ async function fixZh(raw, prevRaw, prevFixed) {
 function buildCtx(c) {
   let s = "";
   if (gloss) s += "名詞表（左邊英文、右邊是要用的中文說法；聽錯成發音相近的字時請修正。行首有 * 的是專有名詞，翻譯時請寫成「中文（英文）」，例如「受管理節點清單（managed node list）」、「訊雜比（SNR）」，有縮寫就用縮寫；同一段裡同一個詞只在第一次出現時附英文。沒有 * 的詞只寫中文）：\n" + gloss + "\n\n";
-  if (sendSlide && c && c.slide) s += "目前投影片上的文字（只供參考，不要翻譯）：\n" + c.slide + "\n\n";
+  if (c && c.slide && (sendSlide || c.force)) s += (c.force ? "目前這頁投影片上的文字：\n" : "目前投影片上的文字（只供參考，不要翻譯）：\n") + c.slide + "\n\n";
   return s;
 }
 async function callAI(system, user, history, model, opts) {
@@ -1798,7 +1798,8 @@ $("popAsk").onclick = async () => {
   const lines = (here.length >= 5 ? here : log).slice(-20);
   const cap = lines.map(l => (l.en ? "英文：" + l.en + "\n" : "") + (l.zh ? "中文：" + l.zh : "")).join("\n");
   const prev = (pin.qa || []).slice(-2).map(x => "之前問過：" + x.q + "\n之前的回答：" + x.a).join("\n\n");
-  const user = buildCtx({ slide: pageText[page] || "" })
+  // 便條問 AI 一律附上當頁投影片文字（只有你按「問 AI」時才會送出）；字幕翻譯仍照設定
+  const user = buildCtx({ slide: pageText[page] || "", force: true }) + (pageText[page] ? "" : "（這一頁投影片沒有可讀取的文字，可能是圖片）\n\n")
     + (pin.en ? "這張便條是從這句字幕釘上來的：" + pin.en + "\n\n" : "")
     + "講師在這一頁講的話（語音辨識，可能有錯字）：\n" + (cap || "（還沒有字幕）") + "\n\n"
     + ((pin.text || "").trim() ? "學員在這張便條上的筆記（參考用）：\n" + pin.text.trim() + "\n\n" : "")
