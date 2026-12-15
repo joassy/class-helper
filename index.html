@@ -886,7 +886,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 79</span>
+      <span id="ver">版本 80</span>
     </div>
   </span>
 </div>
@@ -3103,10 +3103,14 @@ async function startMeter() {
       for (let k = 0; k < buf.length; k++) peak = Math.max(peak, Math.abs(buf[k] - 128));
       $("meterFill").style.width = Math.min(100, peak * 2.5) + "%";
       // 有聲音進來、辨識卻沒有任何反應：累計時間，超過門檻就判定辨識卡住，立刻重啟
-      if (listening && peak > 5) loudNoEvent += 100;
-      if (listening && rec && loudNoEvent > 4000 + stallStreak * 3000) {
+      // 門檻放寬：教室背景音不算「有人講話」，而且要 12 秒以上完全沒反應才算卡住
+      if (listening && peak > 12) loudNoEvent += 100;
+      if (listening && rec && loudNoEvent > 12000 + stallStreak * 6000) {
         loudNoEvent = 0; lastEvent = Date.now(); stalls++; stallStreak = Math.min(4, stallStreak + 1); showDiag();
-        try { rec.abort(); } catch (e) {}
+        // 用 stop 讓辨識器先交出已聽到的字，1.5 秒內沒結束才強制中斷
+        const r0 = rec;
+        try { r0.stop(); } catch (e) {}
+        setTimeout(() => { if (rec === r0) { try { r0.abort(); } catch (e) {} } }, 1500);
       }
     }, 100);
   } catch (e) {}
