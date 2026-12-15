@@ -799,7 +799,7 @@
   #bar #moreMenu .fsz button { width:auto; padding:2px 10px; font-size:12px; border:1px solid var(--line); }
   #bar #moreMenu .fsz button.on { background:var(--cta); border-color:var(--cta); color:#fff; }
   .line .meta { position:relative; }
-  .line.star .meta::after { content:"★"; position:absolute; right:56px; top:-1px; color:var(--accent); font-size:14px; font-family:inherit; }
+  .line.star .meta::after { content:"★"; position:absolute; right:86px; top:-1px; color:var(--accent); font-size:14px; font-family:inherit; }
   #status .tAct { margin-left:8px; padding:2px 10px; font-size:12px; border-radius:6px; border:1px solid currentColor; background:transparent; color:inherit; }
   .hwWrap { position:relative; }
   #hwPh { position:absolute; left:16px; top:14px; color:#94A3B8; font-size:14px; pointer-events:none; }
@@ -832,6 +832,9 @@
   .tagbtn { padding:0 6px; font:600 12px/18px var(--mono); color:var(--dim); border:1px solid transparent; border-radius:6px; background:transparent; opacity:0; }
   .line:hover .tagbtn, .line .tagbtn:focus-visible { opacity:1; }
   .tagbtn:hover { color:var(--text); border-color:var(--line); }
+  .delbtn { padding:0 6px; font:600 14px/18px inherit; color:var(--dim); border:1px solid transparent; border-radius:6px; background:transparent; opacity:0; margin-left:2px; }
+  .line:hover .delbtn, .line .delbtn:focus-visible { opacity:1; }
+  .delbtn:hover { color:#fff; background:#c0392b; border-color:#c0392b; }
   .line .meta { gap:4px; }
   .ltag { --tc:#3B82F6; font:11px/16px inherit; font-family:inherit; padding:0 6px; border-radius:999px; background:var(--tc); color:#fff; }
   .line .meta .ltag:first-of-type { margin-left:auto; }
@@ -886,7 +889,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 82</span>
+      <span id="ver">版本 83</span>
     </div>
   </span>
 </div>
@@ -2469,11 +2472,23 @@ function drawLine(l, i) {
   const tb = document.createElement("button"); tb.className = "tagbtn"; tb.textContent = "#"; tb.title = "加標籤"; tb.setAttribute("aria-label", "加標籤");
   tb.onclick = ev => { ev.stopPropagation(); openTagPop(tb, l.tags || (l.tags = []), () => { if (!l.tags.length) delete l.tags; save(); refresh(i); const nb = $("line" + i); if (nb) { const b2 = nb.querySelector(".tagbtn"); if (b2) openTagPop(b2, l.tags || (l.tags = []), () => { if (!l.tags.length) delete l.tags; save(); refresh(i); }); } }); };
   (l.tags || []).forEach(t => { const c = document.createElement("span"); c.className = "ltag"; c.textContent = t; c.style.setProperty("--tc", tagColor(t)); meta.append(c); });
-  meta.append(tb, pb);
+  const xb = document.createElement("button"); xb.className = "delbtn"; xb.textContent = "×"; xb.title = "刪除這句"; xb.setAttribute("aria-label", "刪除這句");
+  xb.onclick = ev => { ev.stopPropagation(); delLine(l); };
+  meta.append(tb, pb, xb);
   d.append(meta, en, zh);
   d.onclick = () => { l.star = !l.star; save(); d.replaceWith(drawLine(l, i)); };
   d.id = "line" + i;
   return d;
+}
+// 刪除一句字幕：馬上刪，通知裡可以復原
+function delLine(l) {
+  const i = log.indexOf(l); if (i < 0) return;
+  const box = $("caps"), top = box.scrollTop;
+  log.splice(i, 1); save(); redrawAll(); box.scrollTop = top; updateRedo();
+  setStatus("已刪除 1 句字幕", "ok", { label: "復原", fn: () => {
+    const j = log.findIndex(x => (x.ts || 0) > (l.ts || 0)); log.splice(j < 0 ? log.length : j, 0, l);
+    const t2 = box.scrollTop; save(); redrawAll(); box.scrollTop = t2; updateRedo();
+  } });
 }
 function refresh(i) {
   const old = $("line" + i);
