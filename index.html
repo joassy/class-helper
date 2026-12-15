@@ -886,7 +886,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 80</span>
+      <span id="ver">版本 81</span>
     </div>
   </span>
 </div>
@@ -2829,6 +2829,7 @@ async function courseSaveAs() {
   let h;
   try { h = await window.showSaveFilePicker({ suggestedName: base + ".classnote", id: "classnote", types: [{ description: "上課小幫手課程檔", accept: { "application/x-classnote": [".classnote"] } }] }); }
   catch (e) { return; }
+  if (!(await courseOverwriteOk(h))) return setStatus("已取消儲存", "ok");
   courseH = h; coursePdfLen = -1; coursePdfName = ""; $("cResume").hidden = true; courseErr = "";
   try { localStorage.setItem("ch_courseName", h.name); } catch (e) {}
   if (await courseWrite(true)) setStatus("已儲存", "ok");
@@ -2838,6 +2839,18 @@ async function courseSave() {
   if (!(await courseAllow(true))) return setStatus("沒有課程檔的寫入權限", "bad");
   if (await courseWrite(false)) setStatus("已儲存", "ok");
   else setStatus("儲存失敗：" + courseErr, "bad");
+}
+// 存到一個已經有內容的課程檔時，若檔案裡的字幕或便條比畫面上多，先確認，避免把上課內容蓋掉
+const pinCount = a => Object.values(a || {}).reduce((s, v) => s + ((v && v.pins) || []).length, 0);
+async function courseOverwriteOk(h) {
+  try {
+    const f = await h.getFile(); if (f.size < CN_HEAD) return true;
+    const head = await f.slice(0, CN_HEAD).text(); if (!head.startsWith(CN_MAGIC)) return true;
+    const o = JSON.parse(await f.slice(CN_HEAD + (parseInt(head.slice(8, 20), 10) || 0)).text());
+    const fl = Array.isArray(o.log) ? o.log.length : 0, fp = pinCount(o.annots);
+    if (fl <= log.length && fp <= pinCount(annots)) return true;
+    return confirm("「" + h.name + "」裡已經有 " + fl + " 句字幕、" + fp + " 張便條，比目前畫面上的多（" + log.length + " 句、" + pinCount(annots) + " 張）。\n覆蓋後檔案裡的內容會不見。\n\n要覆蓋嗎？（想保留請按取消，改用「開啟」）");
+  } catch (e) { return true; }
 }
 async function courseAllow(ask) {
   if (!courseH) return false;
@@ -2924,6 +2937,7 @@ $("cResume").onclick = async () => {
     if (!confirm("你選的是「" + h.name + "」，不是上次用的「" + want + "」。\n要開啟它（畫面換成那個檔的內容）嗎？")) return;
     window.__pickedCourse = h; return courseOpen();
   }
+  if (!(await courseOverwriteOk(h))) { window.__pickedCourse = h; return courseOpen(); }   // 檔案比畫面完整：改成開啟檔案
   if (!(await (async () => { try { return (await h.requestPermission({ mode: "readwrite" })) === "granted"; } catch (e) { return false; } })())) return setStatus("沒有得到寫入權限，請再按一次並選「允許」/「儲存變更」", "bad");
   const f = await h.getFile(); const head = await f.slice(0, CN_HEAD).text();
   const len = head.startsWith(CN_MAGIC) ? (parseInt(head.slice(8, 20), 10) || 0) : -1;
