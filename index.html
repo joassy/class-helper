@@ -889,7 +889,7 @@
       <button id="cfgBtn">AI 翻譯和名詞表</button>
       <button id="tagBtn">編輯標籤…</button>
       <button id="clear" title="清空所有字幕、筆記、便條、筆跡和照片">清除所有紀錄…</button>
-      <span id="ver">版本 85</span>
+      <span id="ver">版本 86</span>
     </div>
   </span>
 </div>
@@ -1035,7 +1035,7 @@
         <div id="pvCtx" class="ctx"></div>
         <div class="tagRow" id="pvTags"></div>
         <textarea id="pvNote" placeholder="這張照片的說明，例如：第三步，先按這個鍵"></textarea>
-        <div class="pf"><button id="pvDel">刪除這張</button><button class="hwBtn" data-for="pvNote" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="pvClose">關閉</button></div>
+        <div class="pf"><button id="pvRotL" title="向左轉 90°">↺ 左轉</button><button id="pvRotR" title="向右轉 90°">↻ 右轉</button><button id="pvDel">刪除這張</button><button class="hwBtn" data-for="pvNote" title="用手寫輸入，AI 會轉成文字">手寫</button><button id="pvClose">關閉</button></div>
       </div>
     </div>
     <div id="hwToast" hidden>手寫辨識中…</div>
@@ -2282,6 +2282,23 @@ $("pvClr").onclick = () => { if (pvCur && pvCur.strokes && pvCur.strokes.length)
   c.addEventListener("pointerup", end);
   c.addEventListener("pointercancel", end);
 })();
+// 旋轉照片：直接把照片轉正存回去，筆跡跟著轉
+async function rotatePhoto(ph, dir) {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("讀不了照片")); i.src = ph.img; });
+  const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement("canvas");
+  c.width = H; c.height = W;
+  const x = c.getContext("2d");
+  x.translate(dir > 0 ? H : 0, dir > 0 ? 0 : W); x.rotate(dir * Math.PI / 2); x.drawImage(im, 0, 0);
+  ph.img = c.toDataURL("image/jpeg", 0.92);
+  (ph.strokes || []).forEach(st => { st.pts = st.pts.map(([a, b]) => dir > 0 ? [+(1 - b).toFixed(4), a] : [b, +(1 - a).toFixed(4)]); });
+  await idbPut(ph); markDirty();
+}
+["pvRotL", "pvRotR"].forEach((id, k) => $(id).onclick = async () => {
+  if (!pvCur) return;
+  const ph = pvCur;
+  try { await rotatePhoto(ph, k ? 1 : -1); if (pvCur === ph) openPhoto(ph); }
+  catch (e) { setStatus("照片無法旋轉：" + ((e && e.message) || e), "bad"); }
+});
 $("pvClose").onclick = () => { $("photoView").hidden = true; pvSetDraw(false); pvCur = null; drawPhotos(); };
 $("pvNote").addEventListener("input", () => { if (pvCur) { pvCur.note = $("pvNote").value; idbPut(pvCur).catch(() => {}); } });
 $("pvDel").onclick = () => {
